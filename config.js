@@ -9,6 +9,9 @@
 window.QF_CONFIG = {
   "mode": "local",
   "adminName": "",
+  "appsScript": {
+    "url": ""
+  },
   "firebase": {
     "apiKey": "",
     "projectId": "",
