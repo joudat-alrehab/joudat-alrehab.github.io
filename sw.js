@@ -1,7 +1,7 @@
 /* جودة الرحاب — service worker: يخلي التطبيق يفتح من غير نت ويجيب أي تحديث أول ما النت يرجع */
-const CACHE = 'joudat-quality-v7';
+const CACHE = 'joudat-quality-v8';
 const SHELL = [
-  '/', '/index.html', '/app65.html',
+  '/', '/index.html', '/app66.html',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'
 ];
 
