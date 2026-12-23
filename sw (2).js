@@ -1,9 +1,6 @@
-/* جودة الرحاب — service worker: يخلي التطبيق يفتح من غير نت ويجيب أي تحديث أول ما النت يرجع */
-const CACHE = 'joudat-quality-v5';
-const SHELL = [
-  '/', '/index.html', '/app63.html',
-  '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'
-];
+/* جودة الرحاب — service worker: يخلي التطبيق يفتح بسرعة من الكاش ويجيب أي تحديث في الخلفية */
+const CACHE = 'joudat-quality-v22';
+const SHELL = ['/manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -18,6 +15,19 @@ self.addEventListener('activate', event => {
   );
 });
 
+/* الكاش الأول + تحديث في الخلفية: الفتح يبقى سريع والتحديث ييجي لوحده */
+function staleWhileRevalidate(req) {
+  return caches.open(CACHE).then(cache =>
+    cache.match(req).then(hit => {
+      const net = fetch(req).then(res => {
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      }).catch(() => hit);
+      return hit || net;
+    })
+  );
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -26,20 +36,10 @@ self.addEventListener('fetch', event => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match(req).then(hit => hit || caches.match('/index.html')))
+      staleWhileRevalidate(req).catch(() => caches.match(req).then(h => h || caches.match('/index.html')))
     );
     return;
   }
 
-  event.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-      return res;
-    }).catch(() => hit))
-  );
+  event.respondWith(staleWhileRevalidate(req));
 });
