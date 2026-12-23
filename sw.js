@@ -1,9 +1,6 @@
 /* جودة الرحاب — service worker: يخلي التطبيق يفتح بسرعة من الكاش ويجيب أي تحديث في الخلفية */
-const CACHE = 'joudat-quality-v21';
-const SHELL = [
-  '/', '/index.html', '/app81.html',
-  '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'
-];
+const CACHE = 'joudat-quality-v22';
+const SHELL = ['/manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -39,7 +36,7 @@ self.addEventListener('fetch', event => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      staleWhileRevalidate(req).catch(() => caches.match('/index.html'))
+      staleWhileRevalidate(req).catch(() => caches.match(req).then(h => h || caches.match('/index.html')))
     );
     return;
   }
