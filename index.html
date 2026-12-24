@@ -542,6 +542,7 @@ button.chip{font-family:inherit;cursor:pointer}
 .ind-bar{height:6px;background:#eee6d4;border-radius:4px;margin:6px 0;overflow:hidden}
 .ind-bar i{display:block;height:100%;background:#2e9d5b}
 .ind-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:#5b6475}
+
 .dl-btn{margin-top:8px}
 .lb-dl{position:absolute;top:14px;left:14px;background:#f2c14e;color:#061a43;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-family:inherit}
 .att-cap{font-size:11.5px;color:#8b93a1;margin-top:6px;line-height:1.6}
@@ -2742,7 +2743,7 @@ function screenPortal(n) {
   const subs = QF_SUBS.filter(s => +s.standard === st.n);
   const waits = subs.filter(s => s.status === 'wait').length;
   const pg = qfStdProgress(st.n, QF_SUBS);
-  const pgPct = pg.total ? Math.round(pg.covered * 100 / pg.total) : 0;
+  const pgPct = pg.pct;
   const list = codes.map(code => {
     const c = CRIT[code];
     const mine = qfOfCode(code);
@@ -2769,7 +2770,7 @@ function screenPortal(n) {
     <div class="prog-card">
       <div class="prog-top"><span class="t">محكات المعيار</span><span class="v" dir="ltr">${ar(st.count)}</span></div>
       <div class="ind-bar" style="height:9px;margin:9px 0 6px"><i style="width:${pgPct}%"></i></div>
-      <div class="ind-meta" style="margin-bottom:9px"><span>التقدم: <b dir="ltr">${ar(pgPct)}%</b></span><span>شواهد: <b>${ar(pg.covered)}</b> من ${ar(pg.total)}</span></div>
+      <div class="ind-meta" style="margin-bottom:9px"><span>التقدم: <b dir="ltr">${ar(pgPct)}%</b></span><span>محكات عليها شاهد: <b>${ar(pg.covered)}</b> من ${ar(pg.total)}</span></div>
       <div class="chips">
         <span class="chip ok"><span class="d"></span>${ar(subs.filter(s => s.status === 'ok').length)} معتمد</span>
         <span class="chip warn"><span class="d"></span>${ar(waits)} بانتظار المراجعة</span>
@@ -3623,7 +3624,7 @@ function qfStdCards(rows) {
   return STANDARDS.map(function (st) {
     const p = qfStdProgress(st.n, rows);
     const mine = rows.filter(x => +x.standard === +st.n);
-    const pct = p.total ? Math.round(p.covered * 100 / p.total) : 0;
+    const pct = p.pct;
     const cls = pct >= 100 ? 'p3' : (pct >= 50 ? 'p2' : (pct > 0 ? 'p1' : 'p0'));
     const off = qfOfficerName(st.n, mine);
     return `<button class="std-card ${cls}" style="border:0;font:inherit;text-align:right;cursor:pointer;width:100%" onclick="go('p/' + ${st.n} + '/r')" aria-label="شواهد المعيار ${ar(st.n)}">
@@ -3643,12 +3644,12 @@ function qfIndicator(rows) {
     const ok = mine.filter(x => x.status === 'ok').length;
     const bad = mine.filter(x => x.status === 'back').length;
     const wait = mine.length - ok - bad;
-    const pct = p.total ? Math.round(p.covered * 100 / p.total) : 0;
+    const pct = p.pct;
     return `<div class="ind-row">
       <div class="ind-top"><span class="n">${ar(st.n)}</span><span>${esc(st.name)}</span><span class="spacer" style="flex:1"></span><span dir="ltr" style="font-size:15px;color:var(--navy)">${ar(pct)}%</span></div>
       <div class="ind-bar"><i style="width:${pct}%"></i></div>
       <div class="ind-meta">
-        <span>شواهد: <b>${ar(p.covered)}</b> من ${ar(p.total)}</span>
+        <span>محكات عليها شاهد: <b>${ar(p.covered)}</b> من ${ar(p.total)}</span>
         <span>إرسالات: <b>${ar(mine.length)}</b></span>
         <span>مرفقات: <b>${ar(atts)}</b></span>
         <span>معتمد: <b>${ar(ok)}</b></span>
@@ -4227,19 +4228,32 @@ function qfLoadSecrets() {
   });
 }
 /* تقدم الشواهد: كل محك في المعيار عليه شاهد واحد على الأقل = المعيار مكتمل */
+/* نسبة المعيار = ١٠٠ ÷ عدد المحكات، ونصيب المحك بيتقسم على شواهده والمعتمد بس بياخد نصيبه */
 function qfStdProgress(n, rows) {
   const codes = qfCritCodes(+n);
   const src = rows || QF_SUBS || [];
-  const byCode = {};
+  const byCode = {}, byOk = {};
   let subs = 0, approved = 0;
   src.forEach(function (x) {
     if (+x.standard !== +n) return;
     subs++;
     byCode[x.code] = (byCode[x.code] || 0) + 1;
-    if (x.status === 'ok') approved++;
+    if (x.status === 'ok') { approved++; byOk[x.code] = (byOk[x.code] || 0) + 1; }
   });
   const covered = codes.filter(function (c) { return byCode[c]; }).length;
-  return { total: codes.length, covered: covered, subs: subs, approved: approved, left: codes.length - covered, done: codes.length > 0 && covered === codes.length };
+  const share = codes.length ? 100 / codes.length : 0;
+  let score = 0;
+  /* نصيب المحك = ١٠٠ ÷ عدد المحكات، ويتقسم على كل شواهد المحك، والمعتمد بس هو اللي بياخد نصيبه */
+  codes.forEach(function (c) {
+    const all = byCode[c] || 0;
+    if (!all) return;
+    score += share * ((byOk[c] || 0) / all);
+  });
+  return {
+    total: codes.length, covered: covered, subs: subs, approved: approved,
+    left: codes.length - covered, done: codes.length > 0 && covered === codes.length,
+    share: share, pct: Math.round(score)
+  };
 }
 function qfToggleShowPw(u) { QF_SHOWPW[u] = !QF_SHOWPW[u]; render(); }
 async function qfResetAccount(u) {
