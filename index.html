@@ -3219,16 +3219,15 @@ function qfBundleInfoText(row, label, nFiles) {
 }
 async function qfZipEntries(row, files, label) {
   const m = qfCritMeta(row || {});
-  const folder = qfBundleBase(row || {}, label) || 'شاهد';
-  const head = [qfCritLine(m), m.owner ? ('مسئول المحك ' + qfCut(m.owner, 50)) : ''].filter(Boolean).join(' - ');
+  /* اسم الفولدر جوه الـZIP: المحك + مسئوله (قصير عشان مسار الويندوز ما يطولش) */
+  const folder = qfCut(qfCritLine(m) + (m.owner ? (' - مسئول المحك ' + m.owner) : ''), 120) || 'شاهد';
   const entries = [];
   entries.push({ name: folder + '/' + 'بيانات الشاهد.txt', bytes: new TextEncoder().encode('\uFEFF' + qfBundleInfoText(row, label, files.length)) });
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
-    const fn = String(f.name);
+    const fn = String(f.name || ('ملف ' + (i + 1)));
     const ex = (fn.match(/\.[A-Za-z0-9]{2,5}$/) || [''])[0];
-    const base = ex ? fn.slice(0, fn.length - ex.length) : fn;
-    entries.push({ name: folder + '/' + qfCut(head + ' - ' + base, 120) + (ex || (f.kind === 'pdf' ? '.pdf' : '.jpg')), bytes: new Uint8Array(await f.blob.arrayBuffer()) });
+    entries.push({ name: folder + '/' + qfCut(fn, 110) + (ex ? '' : (f.kind === 'pdf' ? '.pdf' : '.jpg')), bytes: new Uint8Array(await f.blob.arrayBuffer()) });
   }
   return { folder: folder, entries: entries };
 }
