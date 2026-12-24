@@ -3183,8 +3183,8 @@ function qfZip(entries) {
   for (const u of parts) { out.set(u, p); p += u.length; }
   return out;
 }
-function qfBundleName2(row, ext, label) {
-  const iso = (function () { try { return new Date(row.createdAt || Date.now()).toISOString().slice(0, 10); } catch (e) { return ''; } })();
+function qfBundleBase(row, label) {
+  const iso = (function () { try { return new Date((row && row.createdAt) || Date.now()).toISOString().slice(0, 10); } catch (e) { return ''; } })();
   const m = qfCritMeta(row || {});
   const parts = [
     qfStdLine(m),
@@ -3193,7 +3193,44 @@ function qfBundleName2(row, ext, label) {
     qfCut(label || m.witness, 45),
     iso
   ].filter(Boolean);
-  return qfCut(parts.join(' - '), 185) + '.' + ext;
+  return qfCut(parts.join(' - '), 185);
+}
+function qfBundleName2(row, ext, label) {
+  return qfBundleBase(row || {}, label) + '.' + ext;
+}
+/* بيانات الشاهد كملف نصي جوه فولدر التحميل */
+function qfBundleInfoText(row, label, nFiles) {
+  const m = qfCritMeta(row || {});
+  const L = [
+    'جودة الرحاب — ' + m.school,
+    '================================',
+    'المعيار: ' + qfStdLine(m).replace(' — ', ' - '),
+    'المحك: ' + qfCritLine(m).replace(' — ', ' - '),
+    'تفاصيل المحك: ' + (m.need || '—'),
+    'مسئول المحك: ' + (m.owner || '—'),
+    'مسئول المعيار: ' + (m.officer || '—') + (qfOwnerUser(m) ? ' (' + qfOwnerUser(m) + ')' : ''),
+    'الشاهد: ' + (label || m.witness || '—'),
+    'مقدّم الشاهد: ' + (m.author || m.witness || '—'),
+    'تاريخ الشاهد: ' + (m.date || '—'),
+    'عدد الملفات: ' + ar(nFiles || 0),
+    'التحميل: ' + qfDlStamp()
+  ];
+  return L.join('\r\n');
+}
+async function qfZipEntries(row, files, label) {
+  const m = qfCritMeta(row || {});
+  const folder = qfBundleBase(row || {}, label) || 'شاهد';
+  const head = [qfCritLine(m), m.owner ? ('مسئول المحك ' + qfCut(m.owner, 50)) : ''].filter(Boolean).join(' - ');
+  const entries = [];
+  entries.push({ name: folder + '/' + 'بيانات الشاهد.txt', bytes: new TextEncoder().encode('\uFEFF' + qfBundleInfoText(row, label, files.length)) });
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const fn = String(f.name);
+    const ex = (fn.match(/\.[A-Za-z0-9]{2,5}$/) || [''])[0];
+    const base = ex ? fn.slice(0, fn.length - ex.length) : fn;
+    entries.push({ name: folder + '/' + qfCut(head + ' - ' + base, 120) + (ex || (f.kind === 'pdf' ? '.pdf' : '.jpg')), bytes: new Uint8Array(await f.blob.arrayBuffer()) });
+  }
+  return { folder: folder, entries: entries };
 }
 async function qfSaveBlob(blob, name, label) {
   const u = URL.createObjectURL(blob);
@@ -3301,16 +3338,8 @@ async function qfBundlePhotos(photos, label, row, mode) {
       blob = new Blob([qfPdfFromJpegs(imgs)], { type: 'application/pdf' });
       ext = 'pdf';
     } else {
-      const entries = [];
-      const head = [qfCritLine(m), m.owner ? ('مسئول المحك ' + qfCut(m.owner, 50)) : ''].filter(Boolean).join(' - ');
-      for (let i = 0; i < files.length; i++) {
-        const f = files[i];
-        const fn = String(f.name);
-        const ex = (fn.match(/\.[A-Za-z0-9]{2,5}$/) || [''])[0];
-        const base = ex ? fn.slice(0, fn.length - ex.length) : fn;
-        entries.push({ name: qfCut(head + ' - ' + base, 170) + (ex || (f.kind === 'pdf' ? '.pdf' : '.jpg')), bytes: new Uint8Array(await f.blob.arrayBuffer()) });
-      }
-      blob = new Blob([qfZip(entries)], { type: 'application/zip' });
+      const packed = await qfZipEntries(row || {}, files, label);
+      blob = new Blob([qfZip(packed.entries)], { type: 'application/zip' });
       ext = 'zip';
     }
     name = qfBundleName2(row || {}, ext, label);
