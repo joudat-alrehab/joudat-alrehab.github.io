@@ -2349,6 +2349,11 @@ const QF_STORE = (function () {
       const photos = sub.photos || [];
       const folder = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(16).slice(2));
       const uploaded = [];
+      const subReq = fetch(SB.url + '/rest/v1/qf_submissions', {
+        method: 'POST',
+        headers: await sbHeaders({ 'Prefer': 'return=representation' }),
+        body: JSON.stringify({ standard: sub.standard, code: sub.code, witness: sub.witness || '', author: sub.author || '', note: sub.note || '', status: 'wait' })
+      });
       for (let i = 0; i < photos.length; i++) {
         const a = photos[i];
         const src = typeof a === 'string' ? a : a.src;
@@ -2365,11 +2370,7 @@ const QF_STORE = (function () {
         if (!up.ok) throw new Error('تعذّر رفع المرفق ' + (i + 1) + ' (' + up.status + ') — جرّب تاني');
         uploaded.push({ kind: kind, name: name, storage_path: path });
       }
-      const r = await fetch(SB.url + '/rest/v1/qf_submissions', {
-        method: 'POST',
-        headers: await sbHeaders({ 'Prefer': 'return=representation' }),
-        body: JSON.stringify({ standard: sub.standard, code: sub.code, witness: sub.witness || '', author: sub.author || '', note: sub.note || '', status: 'wait' })
-      });
+      const r = await subReq;
       if (r.status === 401 || r.status === 403) throw new Error('الحساب ده مش مسموح له يكتب على المعيار ده');
       if (!r.ok) throw new Error('تعذّر الحفظ (' + r.status + ')');
       const rows = await r.json();
@@ -2412,6 +2413,16 @@ const QF_STORE = (function () {
         });
       }
       return out;
+    },
+    async decideMany(ids, status, decisionNote) {
+      const list = (ids || []).filter(Boolean);
+      if (!list.length) return;
+      const r = await fetch(SB.url + '/rest/v1/qf_submissions?id=in.(' + list.map(encodeURIComponent).join(',') + ')', {
+        method: 'PATCH', headers: await sbHeaders({ 'Prefer': 'return=minimal' }),
+        body: JSON.stringify({ status: status, decision_note: decisionNote || '', updated_at: new Date().toISOString() })
+      });
+      if (r.status === 401 || r.status === 403) throw new Error('الحساب ده مش مسموح له يراجع المعيار ده');
+      if (!r.ok) throw new Error('تعذّر تحديث الحالة (' + r.status + ')');
     },
     async decide(id, status, decisionNote) {
       const r = await fetch(SB.url + '/rest/v1/qf_submissions?id=eq.' + id, {
@@ -2457,7 +2468,7 @@ let QF_SUBS = [];
 let QF_LOADED = false;
 async function qfReload(filter) {
   if (!qfSession()) { QF_SUBS = []; QF_LOADED = false; return QF_SUBS; }
-  try { await qfProfiles(); } catch (e) {}
+  try { if (!QF_PROFILES.length) await qfProfiles(); } catch (e) {}
   try { QF_SUBS = await QF_STORE.list(filter); QF_LOADED = true; }
   catch (e) {
     QF_SUBS = []; QF_LOADED = true;
@@ -2575,18 +2586,28 @@ async function qfSend(code) {
   if (!files.length) { toast('أضف صورة أو ملف واحد على الأقل'); return; }
   const btn = document.getElementById('qf-send');
   qfBusyStart(btn, files.length > 1 ? ('جارى الإرسال… ' + ar(1) + '/' + ar(files.length)) : 'جارى الإرسال…');
-  let ok = 0;
-  const failed = [];
-  for (let i = 0; i < files.length; i++) {
-    if (files.length > 1 && btn) btn.textContent = 'جارى الإرسال… ' + ar(i + 1) + '/' + ar(files.length);
-    try {
-      await QF_STORE.add({ standard: stdOf(code), code: code, witness: witness, author: author, note: note, photos: [files[i]] });
-      ok++;
-      QF_DRAFT.photos = QF_DRAFT.photos.filter(function (x) { return x !== files[i]; });
-    } catch (e) {
-      failed.push((e && e.message) || 'ملف مش واضح');
+  let ok = 0, done = 0;
+  const failed = [], made = [];
+  const PAR = 3;
+  let cursor = 0;
+  async function worker() {
+    while (cursor < files.length) {
+      const my = cursor++;
+      const f = files[my];
+      try {
+        const id = await QF_STORE.add({ standard: stdOf(code), code: code, witness: witness, author: author, note: note, photos: [f] });
+        ok++; made.push({ id: id, f: f });
+        QF_DRAFT.photos = QF_DRAFT.photos.filter(function (x) { return x !== f; });
+      } catch (e) {
+        failed.push((e && e.message) || 'ملف مش واضح');
+      }
+      done++;
+      if (btn && files.length > 1) btn.textContent = 'جارى الإرسال… ' + ar(Math.min(done + 1, files.length)) + '/' + ar(files.length);
     }
   }
+  const runners = [];
+  for (let k = 0; k < Math.min(PAR, files.length); k++) runners.push(worker());
+  await Promise.all(runners);
   QF_DRAFT.note = note; QF_DRAFT.witness = witness;
   if (!failed.length) {
     QF_DRAFT.photos = []; QF_DRAFT.note = '';
@@ -2595,12 +2616,21 @@ async function qfSend(code) {
   } else {
     toast('اتسجل ' + ar(ok) + ' من ' + ar(files.length) + ' — ' + ar(failed.length) + ' فشلوا: ' + failed[0]);
   }
-  try { await qfReload(); } catch (e) {}
+  /* الشواهد الجديدة تظهر فورًا من الملفات اللي في الإيد، والتحديث الكامل يمشي في الخلفية */
+  try {
+    made.forEach(function (m) {
+      QF_SUBS.unshift({
+        id: m.id, standard: stdOf(code), code: code, witness: witness, author: author, note: note,
+        status: 'wait', decisionNote: '', createdAt: new Date().toISOString(),
+        photos: [{ src: m.f.src || '', kind: m.f.kind || 'img', name: m.f.name || '', path: '' }]
+      });
+    });
+  } catch (e) {}
   QF_SEND_OPEN = true;
-  render();
+  try { qfBusyEnd(btn); } catch (e) {}
+  try { render(); } catch (e) {}
+  qfReload().then(function () { try { render(); } catch (e) {} }).catch(function () {});
 }
-
-
 /* ---------------- رؤيتنا ورسالتنا + أخبار الجودة ---------------- */
 var QM_VISION_DEFAULT = 'طالب متميز أخلاقياً ومتطور علمياً، مواكب للتقدم التكنولوجي، محب لوطنه ومنتم لمجتمعه.';
 var QM_MISSION_DEFAULT = [
@@ -2977,7 +3007,7 @@ function screenDlHome() {
         <span class="chip ok"><span class="d"></span>${ar(rows.length)} ملف معتمد</span>
         <span class="chip gold">${ar(atts)} مرفق</span>
       </div>
-      <p class="small mt10" style="margin-bottom:0">الشواهد بتظهر هنا بعد اعتماد مسئول الجودة بس. اختار المعيار، افتح الشاهد، وحمّله PDF أو صور.</p>
+      <p class="small mt10" style="margin-bottom:0">الشواهد بتظهر هنا بعد اعتماد مسئول الجودة بس. اختار المعيار، افتح الشاهد، وحمّله PDF أو صور. كل ملف بيتحمّل وعليه اسم المحك ومسئول المحك وتفاصيله.</p>
     </div>
     <div class="sec-head"><h2>المعايير السبعة</h2><span class="count">اضغط المعيار تشوف شواهده</span></div>
     <div class="std-grid">${qfStdCards(rows)}</div>
@@ -3005,7 +3035,7 @@ function screenStdReview(n) {
         <span class="chip ok"><span class="d"></span>${ar(c.ok)} معتمد</span>
         <span class="chip bad"><span class="d"></span>${ar(c.back)} مرجوع</span>
       </div>
-      <p class="small mt10" style="margin-bottom:0">${canReview ? 'اضغط على الصورة تشوفها كبيرة، و«إرجاع» لازم يتكتب معاه سبب بيوصل للمسؤول.' : (s.dl ? 'حساب تحميل الملفات: بتشوف شواهد كل المعايير وتحمّل أي ملف باسمه الأصلي — من غير اعتماد أو إرجاع أو حذف.' : 'بتشوف شواهد معيارك إنت بس — تقدر تحمّلها، والاعتماد أو الإرجاع من مسئول الجودة.')}</p>
+      <p class="small mt10" style="margin-bottom:0">${canReview ? 'اضغط على الصورة تشوفها كبيرة، و«إرجاع» لازم يتكتب معاه سبب بيوصل للمسؤول.' : (s.dl ? 'حساب تحميل الملفات: بتشوف شواهد كل المعايير وتحمّل أي ملف باسم المحك ومسئوله — من غير اعتماد أو إرجاع أو حذف.' : 'بتشوف شواهد معيارك إنت بس — تقدر تحمّلها، والاعتماد أو الإرجاع من مسئول الجودة.')}</p>
       <button class="btn btn-ghost" style="margin:10px 0 0" onclick="go('p/' + ${n})">${ic('i-grid')} محكات المعيار</button>
     </div>
     <div class="sec-head"><h2>الشواهد</h2><span class="count">${ar(shown.length)} من ${ar(c.all)}</span></div>
@@ -3155,8 +3185,15 @@ function qfZip(entries) {
 }
 function qfBundleName2(row, ext, label) {
   const iso = (function () { try { return new Date(row.createdAt || Date.now()).toISOString().slice(0, 10); } catch (e) { return ''; } })();
-  const base = 'المعيار ' + ar(row.standard) + ' - المحك ' + ar(row.code) + ' - ' + qfSafeName(label || qfWitness(row)) + ' - ' + iso;
-  return qfSafeName(base) + '.' + ext;
+  const m = qfCritMeta(row || {});
+  const parts = [
+    qfStdLine(m),
+    qfCritLine(m),
+    m.owner ? ('مسئول المحك ' + qfCut(m.owner, 50)) : '',
+    qfCut(label || m.witness, 45),
+    iso
+  ].filter(Boolean);
+  return qfCut(parts.join(' - '), 185) + '.' + ext;
 }
 async function qfSaveBlob(blob, name, label) {
   const u = URL.createObjectURL(blob);
@@ -3187,7 +3224,7 @@ function qfWrapText(cx, text, maxW) {
   return out;
 }
 async function qfPdfPageJpeg(blob, cap) {
-  const W = 1240, H = 1754, STRIP = 300;
+  const W = 1240, H = 1754, STRIP = 400;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const cx = cv.getContext('2d');
   cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, W, H);
@@ -3207,19 +3244,27 @@ async function qfPdfPageJpeg(blob, cap) {
   let textW = W - 2 * M;
   try {
     if (!QF_CREST_IMG) QF_CREST_IMG = await qfLoadImgEl(QF_CREST);
-    const cw = 130, ch = 130;
+    const cw = 120, ch = 120;
     cx.drawImage(QF_CREST_IMG, W - M - cw, y + 6, cw, ch);
     textW = W - 2 * M - cw - 28;
   } catch (e) {}
   cx.direction = 'rtl'; cx.textAlign = 'right';
-  cx.fillStyle = '#0b3d91'; cx.font = 'bold 48px Tajawal, system-ui, sans-serif';
-  cx.fillText(cap.title || '', M + textW, y + 46);
-  cx.fillStyle = '#333333'; cx.font = '34px Tajawal, system-ui, sans-serif';
+  cx.fillStyle = '#0b3d91'; cx.font = 'bold 44px Tajawal, system-ui, sans-serif';
+  cx.fillText(cap.title || '', M + textW, y + 44);
+  cx.fillStyle = '#333333'; cx.font = '32px Tajawal, system-ui, sans-serif';
   qfWrapText(cx, cap.sub || '', textW).slice(0, 2).forEach(function (ln, i) {
-    cx.fillText(ln, M + textW, y + 102 + i * 46);
+    cx.fillText(ln, M + textW, y + 98 + i * 44);
   });
-  cx.fillStyle = '#6b7280'; cx.font = '28px Tajawal, system-ui, sans-serif';
-  cx.fillText(cap.foot || '', M + textW, H - 40);
+  if (cap.meta) {
+    cx.fillStyle = '#0b3d91'; cx.font = 'bold 28px Tajawal, system-ui, sans-serif';
+    qfWrapText(cx, cap.meta, W - 2 * M).slice(0, 2).forEach(function (ln, i) {
+      cx.fillText(ln, W - M, y + 206 + i * 42);
+    });
+  }
+  cx.fillStyle = '#6b7280'; cx.font = '24px Tajawal, system-ui, sans-serif';
+  qfWrapText(cx, cap.foot || '', W - 2 * M).slice(0, 1).forEach(function (ln) {
+    cx.fillText(ln, W - M, H - 34);
+  });
   const durl = cv.toDataURL('image/jpeg', 0.92);
   return { w: W, h: H, bytes: qfB64ToU8(durl.slice(durl.indexOf(',') + 1)) };
 }
@@ -3239,33 +3284,40 @@ async function qfBundlePhotos(photos, label, row, mode) {
     if (!files.length) throw new Error('empty');
     const allImages = files.every(function (f) { return f.kind !== 'pdf'; });
     let blob, name, ext;
-    if (mode === 'pdf') {
-      if (!allImages) { toast('فيه PDF جوه الشاهد — بيتحمّل كملف ZIP'); mode = 'zip'; }
-    }
+    const m = qfCritMeta(row || {});
+    if (mode === 'pdf' && !allImages) { toast('فيه PDF جوه الشاهد — بيتحمّل كملف ZIP'); mode = 'zip'; }
     if (mode === 'pdf') {
       const imgs = [];
       const note = String((row && row.note) || '').trim();
-      const stName = ((STANDARDS || [])[+row.standard - 1] || {}).name || '';
+      imgs.push(await qfPdfCover(row || {}, files.length, label));
       for (let i = 0; i < files.length; i++) {
         imgs.push(await qfPdfPageJpeg(files[i].blob, {
           title: label,
-          sub: (note || ((CRIT[row.code] || {}).name || '')) + (files.length > 1 ? (' — صورة ' + ar(i + 1) + ' من ' + ar(files.length)) : ''),
-          foot: 'المعيار ' + ar(row.standard) + ' · ' + stName + ' · المحك ' + ar(row.code) + ' · ' + (files[i].name || '')
+          sub: (note || m.title || '') + (files.length > 1 ? (' — صورة ' + ar(i + 1) + ' من ' + ar(files.length)) : ''),
+          meta: qfOwnerLine(m),
+          foot: qfStdLine(m) + ' · ' + qfCritLine(m) + ' · ' + (files[i].name || '')
         }));
       }
       blob = new Blob([qfPdfFromJpegs(imgs)], { type: 'application/pdf' });
       ext = 'pdf';
     } else {
       const entries = [];
-      for (const f of files) entries.push({ name: f.name, bytes: new Uint8Array(await f.blob.arrayBuffer()) });
+      const head = [qfCritLine(m), m.owner ? ('مسئول المحك ' + qfCut(m.owner, 50)) : ''].filter(Boolean).join(' - ');
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const fn = String(f.name);
+        const ex = (fn.match(/\.[A-Za-z0-9]{2,5}$/) || [''])[0];
+        const base = ex ? fn.slice(0, fn.length - ex.length) : fn;
+        entries.push({ name: qfCut(head + ' - ' + base, 170) + (ex || (f.kind === 'pdf' ? '.pdf' : '.jpg')), bytes: new Uint8Array(await f.blob.arrayBuffer()) });
+      }
       blob = new Blob([qfZip(entries)], { type: 'application/zip' });
       ext = 'zip';
     }
-    name = qfBundleName2(row, ext, label);
+    name = qfBundleName2(row || {}, ext, label);
     await qfSaveBlob(blob, name, label);
     toast(ext === 'pdf'
-      ? ('اتجهّز ملف PDF فيه ' + ar(files.length) + ' صفحات')
-      : ('اتجهّز ملف ZIP فيه ' + ar(files.length) + ' ملفات'));
+      ? ('اتجهّز ملف PDF فيه ' + ar(files.length + 1) + ' صفحات — باسم المحك ومسئوله')
+      : ('اتجهّز ملف ZIP فيه ' + ar(files.length) + ' ملفات — باسم المحك ومسئوله'));
   } catch (e) {
     toast('تعذّر تجميع الشواهد في ملف واحد');
   }
@@ -3297,21 +3349,166 @@ async function qfBundle(id, orig) {
   if (!r) return;
   await qfBundlePhotos(r.photos || [], qfWitness(r), r);
 }
-function qfSafeName(t) { return String(t || '').replace(/[\\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim(); }
-function qfFileName(r, i) {
-  const st = (STANDARDS || []).find(x => +x.n === +r.standard) || {};
-  const c = CRIT[r.code] || {};
-  const same = QF_SUBS.filter(x => x.code === r.code).sort((a, b) => (a.createdAt > b.createdAt ? 1 : -1));
-  let k = 0;
-  for (const x of same) { if (x.id === r.id) { k += i + 1; break; } k += (x.photos || []).length; }
-  const a = (r.photos || [])[i];
-  const kind = qfAttKind(a);
-  const nm = qfAttName(a) || '';
-  const ext = kind === 'pdf' ? 'pdf' : 'jpg';
-  const base = 'المعيار ' + ar(r.standard) + ' - ' + qfSafeName(st.name) + ' - الشاهد ' + ar(r.code) + ' - ' + qfSafeName(c.name).slice(0, 45)
-    + ' - ' + (kind === 'pdf' ? 'ملف ' : 'صورة ') + ar(k);
-  return qfSafeName(base) + '.' + ext;
+/* ---------------- اسم المحك ومسئوله على ملفات التحميل ---------------- */
+function qfStdOwner(n) {
+  const p = (QF_PROFILES || []).filter(function (x) { return x.role === 'std' && +x.std === +n; })[0];
+  return p ? { name: String(p.name || '').trim(), username: String(p.username || '').trim() } : { name: '', username: '' };
 }
+function qfCut(t, n) {
+  const s = qfSafeName(t);
+  if (s.length <= n) return s;
+  const c = s.slice(0, n);
+  return (c.replace(/\s+\S*$/, '') || c).trim();
+}
+function qfCritMeta(r) {
+  r = r || {};
+  const st = (STANDARDS || []).find(function (x) { return +x.n === +r.standard; }) || {};
+  const c = CRIT[r.code] || {};
+  const own = qfStdOwner(r.standard);
+  const off = qfOfficerName(r.standard, QF_SUBS);
+  return {
+    stdN: +r.standard || '',
+    stdName: String(st.name || ''),
+    code: String(r.code || ''),
+    title: String(c.name || ''),
+    need: String(c.need || ''),
+    owner: String(c.owner || '').trim(),
+    officer: (off && off !== 'بدون مسئول') ? off : '',
+    officerUser: own.username,
+    witness: qfWitness(r),
+    author: String(r.author || '').trim(),
+    date: qfDate(r.createdAt),
+    school: QFS('school', 'مدرسة الرحاب الثانوية المشتركة ببرشوم')
+  };
+}
+function qfCritLine(m) { return 'المحك ' + ar(m.code) + (m.title ? ' — ' + m.title : ''); }
+function qfStdLine(m) { return 'المعيار ' + ar(m.stdN) + (m.stdName ? ' — ' + m.stdName : ''); }
+function qfOwnerLine(m) {
+  const a = m.owner ? ('مسئول المحك: ' + m.owner) : '';
+  const b = m.officer ? ('مسئول المعيار: ' + m.officer + (m.officerUser ? ' (' + m.officerUser + ')' : '')) : '';
+  return [a, b].filter(Boolean).join(' · ');
+}
+function qfDlStamp() {
+  const s = qfSession() || {};
+  const who = String(s.name || s.username || '').trim();
+  const d = String(qfDate(new Date().toISOString())).split('،')[0];
+  return 'تنزيل من جودة الرحاب' + (who ? ' — ' + who : '') + (d ? ' — ' + d : '');
+}
+function qfAttOutName(r, att) {
+  const m = qfCritMeta(r);
+  const orig = qfAttName(att) || 'شاهد';
+  const ex = (orig.match(/\.[A-Za-z0-9]{2,5}$/) || [''])[0];
+  const base = ex ? orig.slice(0, orig.length - ex.length) : orig;
+  const parts = [
+    qfCritLine(m),
+    m.owner ? ('مسئول المحك ' + qfCut(m.owner, 50)) : '',
+    m.witness ? ('الشاهد ' + qfCut(m.witness, 40)) : '',
+    base
+  ].filter(Boolean);
+  return qfCut(parts.join(' - '), 185) + (ex || (qfAttKind(att) === 'pdf' ? '.pdf' : '.jpg'));
+}
+async function qfBandImage(blob, r) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const im = await qfLoadImgEl(url);
+    let W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+    if (!W || !H) throw new Error('bad');
+    const MAX = 1900;
+    if (W > MAX) { const k = MAX / W; W = Math.round(W * k); H = Math.round(H * k); }
+    const m = qfCritMeta(r);
+    const lines = [
+      { t: qfCritLine(m), c: '#0b3d91', w: 'bold', k: 1.55 },
+      { t: qfOwnerLine(m), c: '#334155', w: '', k: 1.05 },
+      { t: qfStdLine(m) + (m.witness ? ' · الشاهد: ' + m.witness : '') + (m.date ? ' · ' + m.date : ''), c: '#475569', w: '', k: 1.0 },
+      { t: m.school + ' — ' + qfDlStamp(), c: '#94a3b8', w: '', k: 0.85 }
+    ];
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d');
+    const M = Math.round(W * 0.035);
+    const base = Math.max(15, Math.round(W * 0.0185));
+    const maxW = W - 2 * M;
+    const out = [];
+    lines.forEach(function (ln) {
+      const s = Math.round(base * ln.k);
+      cx.font = (ln.w ? ln.w + ' ' : '') + s + 'px Tajawal, system-ui, sans-serif';
+      qfWrapText(cx, ln.t || '', maxW).forEach(function (p) { out.push({ t: p, c: ln.c, w: ln.w, s: s }); });
+    });
+    const lh = Math.round(base * 1.6);
+    const band = M + out.length * lh + Math.round(M * 0.7);
+    cv.height = H + band;
+    const cx2 = cv.getContext('2d');
+    cx2.fillStyle = '#ffffff'; cx2.fillRect(0, 0, W, H + band);
+    cx2.drawImage(im, 0, 0, W, H);
+    cx2.strokeStyle = '#cbd5e1'; cx2.lineWidth = 3;
+    cx2.beginPath(); cx2.moveTo(0, H); cx2.lineTo(W, H); cx2.stroke();
+    cx2.direction = 'rtl'; cx2.textAlign = 'right';
+    let y = H + M + Math.round(base * 1.1);
+    out.forEach(function (ln) {
+      cx2.fillStyle = ln.c;
+      cx2.font = (ln.w ? ln.w + ' ' : '') + ln.s + 'px Tajawal, system-ui, sans-serif';
+      cx2.fillText(ln.t, W - M, y);
+      y += lh;
+    });
+    const durl = cv.toDataURL('image/jpeg', 0.93);
+    return new Blob([qfB64ToU8(durl.slice(durl.indexOf(',') + 1))], { type: 'image/jpeg' });
+  } finally { URL.revokeObjectURL(url); }
+}
+async function qfPdfCover(row, nFiles, label) {
+  const W = 1240, H = 1754, M = 90;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d');
+  cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, W, H);
+  const m = qfCritMeta(row);
+  cx.direction = 'rtl'; cx.textAlign = 'right';
+  try {
+    if (!QF_CREST_IMG) QF_CREST_IMG = await qfLoadImgEl(QF_CREST);
+    cx.drawImage(QF_CREST_IMG, W - M - 150, M - 10, 150, 150);
+  } catch (e) {}
+  cx.fillStyle = '#061a43'; cx.font = 'bold 52px Tajawal, system-ui, sans-serif';
+  cx.fillText('جودة الرحاب', W - M - 180, M + 46);
+  cx.fillStyle = '#334155'; cx.font = '32px Tajawal, system-ui, sans-serif';
+  qfWrapText(cx, m.school, W - 2 * M - 180).slice(0, 2).forEach(function (ln, i) {
+    cx.fillText(ln, W - M - 180, M + 96 + i * 44);
+  });
+  cx.strokeStyle = '#cbd5e1'; cx.lineWidth = 3;
+  cx.beginPath(); cx.moveTo(M, 300); cx.lineTo(W - M, 300); cx.stroke();
+  cx.fillStyle = '#0b3d91'; cx.font = 'bold 46px Tajawal, system-ui, sans-serif';
+  qfWrapText(cx, qfCritLine(m), W - 2 * M).slice(0, 2).forEach(function (ln, i) {
+    cx.fillText(ln, W - M, 372 + i * 56);
+  });
+  cx.fillStyle = '#061a43'; cx.font = 'bold 34px Tajawal, system-ui, sans-serif';
+  qfWrapText(cx, qfStdLine(m), W - 2 * M).slice(0, 2).forEach(function (ln, i) {
+    cx.fillText(ln, W - M, 500 + i * 44);
+  });
+  const rows = [
+    ['تفاصيل المحك', m.need || '—'],
+    ['مسئول المحك', m.owner || '—'],
+    ['مسئول المعيار', (m.officer || '—') + (m.officerUser ? ' (' + m.officerUser + ')' : '')],
+    ['الشاهد', (label || m.witness || '—')],
+    ['مقدّم الشاهد', m.author || m.witness || '—'],
+    ['تاريخ الشاهد', m.date || '—'],
+    ['عدد الملفات', ar(nFiles) + ' ملف'],
+    ['التحميل', qfDlStamp()]
+  ];
+  let y = 600;
+  rows.forEach(function (r) {
+    cx.strokeStyle = '#e2e8f0'; cx.lineWidth = 2;
+    cx.beginPath(); cx.moveTo(M, y - 34); cx.lineTo(W - M, y - 34); cx.stroke();
+    cx.fillStyle = '#64748b'; cx.font = 'bold 28px Tajawal, system-ui, sans-serif';
+    cx.fillText(r[0], W - M, y);
+    cx.fillStyle = '#111827'; cx.font = '30px Tajawal, system-ui, sans-serif';
+    const vx = W - M - 230;
+    const ls = qfWrapText(cx, String(r[1] || '—'), vx - M).slice(0, 3);
+    ls.forEach(function (ln, i) { cx.fillText(ln, vx, y + i * 40); });
+    y += Math.max(1, ls.length) * 40 + 34;
+  });
+  cx.fillStyle = '#94a3b8'; cx.font = '24px Tajawal, system-ui, sans-serif';
+  cx.fillText('جودة الرحاب · مدرسة الرحاب الثانوية المشتركة ببرشوم', W - M, H - 60);
+  const durl = cv.toDataURL('image/jpeg', 0.92);
+  return { w: W, h: H, bytes: qfB64ToU8(durl.slice(durl.indexOf(',') + 1)) };
+}
+function qfSafeName(t) { return String(t || '').replace(/[\\\/:*?"<>|\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function qfFileName(r, i) { return qfAttOutName(r, (r.photos || [])[i]); }
 function qfOrigName(r, i) {
   const a = (r.photos || [])[i] || {};
   const nm = String(qfAttName(a) || 'ملف').trim() || 'ملف';
@@ -3322,13 +3519,14 @@ async function qfDownload(id, idx, orig) {
   const r = QF_SUBS.find(x => x.id === id); if (!r) return;
   const a = (r.photos || [])[idx]; const src = qfAttSrc(a);
   if (!src) return;
-  const name = orig ? qfOrigName(r, idx) : qfFileName(r, idx);
+  const kind = qfAttKind(a);
+  const name = qfAttOutName(r, a);
   try {
     const resp = await fetch(src);
     if (!resp.ok) throw new Error('http ' + resp.status);
     let blob = await resp.blob();
-    const want = qfAttKind(a) === 'pdf' ? 'application/pdf' : (blob.type || 'image/jpeg');
-    blob = new Blob([blob], { type: want });
+    if (kind !== 'pdf') { try { blob = await qfBandImage(blob, r); } catch (e) {} }
+    blob = new Blob([blob], { type: kind === 'pdf' ? 'application/pdf' : 'image/jpeg' });
     const u = URL.createObjectURL(blob);
     const l = document.createElement('a');
     l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove();
@@ -3497,13 +3695,19 @@ async function qfFilter(n) { QF_DASH_FILTER = +n || 0; await qfReload(); render(
 async function qfDecide(id, status) {
   let note = '';
   if (status === 'back') { note = (prompt('اكتب ملاحظة الإرجاع (اختياري)') || '').trim(); }
+  const row = QF_SUBS.find(function (x) { return x.id === id; });
+  const prev = row ? { status: row.status, decisionNote: row.decisionNote } : null;
+  if (row) { row.status = status; row.decisionNote = note; }
+  toast(status === 'ok' ? 'تم اعتماد الإرسال' : 'رجع للمسؤول');
+  try { render(); } catch (e) {}
   try {
     await QF_STORE.decide(id, status, note);
-    toast(status === 'ok' ? 'تم اعتماد الإرسال' : 'رجع للمسؤول');
-    await qfReload(); render();
-  } catch (e) { toast(e.message || 'تعذّر تحديث الحالة'); }
+  } catch (e) {
+    if (row && prev) { row.status = prev.status; row.decisionNote = prev.decisionNote; }
+    toast(e.message || 'تعذّر تحديث الحالة');
+    try { render(); } catch (e2) {}
+  }
 }
-
 /* ---------------- مراجعة شواهد المعيار: أدوات ---------------- */
 function qfAgain() {
   const box = document.querySelector('.submit-block');
@@ -3535,21 +3739,23 @@ async function qfRevBackSend(id) {
   const el = document.getElementById('qf-rev-back-txt');
   const note = ((el && el.value) || '').trim();
   if (note.length < 3) { toast('اكتب سبب الإرجاع الأول — المسؤول هيشوفه'); if (el) el.focus(); return; }
-  const btn = document.getElementById('qf-rev-back-send');
-  if (btn) { btn.disabled = true; btn.textContent = 'جاري الإرجاع…'; }
+  const row = QF_SUBS.find(function (x) { return x.id === id; });
+  const prev = row ? { status: row.status, decisionNote: row.decisionNote } : null;
+  QF_REV_BACK = '';
+  if (row) { row.status = 'back'; row.decisionNote = note; }
+  toast('رجع للمسؤول بالسبب');
+  try { render(); } catch (e) {}
   try {
     await QF_STORE.decide(id, 'back', note);
-    QF_REV_BACK = '';
-    toast('رجع للمسؤول بالسبب');
-    await qfReload(); render();
   } catch (e) {
-    if (btn) { btn.disabled = false; btn.textContent = 'تأكيد الإرجاع'; }
-    toast(e.message || 'تعذّر الإرجاع');
+    if (row && prev) { row.status = prev.status; row.decisionNote = prev.decisionNote; }
+    toast((e && e.message) || 'تعذّر الإرجاع');
+    try { render(); } catch (e2) {}
   }
 }
 function qfWitness(r) { return String((r && (r.witness || r.author)) || '').trim() || 'شاهد'; }
 let QF_GROUPS = [];
-function qfViewList(photos, idx, label, z) {
+function qfViewList(photos, idx, label, z, row) {
   if (!photos || !photos.length) return;
   let cur = Math.max(0, Math.min(idx || 0, photos.length - 1));
   const ov = document.createElement('div'); ov.className = 'lightbox';
@@ -3567,11 +3773,14 @@ function qfViewList(photos, idx, label, z) {
       try {
         const resp = await fetch(src);
         if (!resp.ok) throw new Error('http ' + resp.status);
-        const b = await resp.blob();
+        const isPdf = qfAttKind(a) === 'pdf';
+        let b = await resp.blob();
+        if (!isPdf && row) { try { b = await qfBandImage(b, row); } catch (e) {} }
+        const nm = row ? qfAttOutName(row, a) : (qfSafeName(qfAttName(a) || 'شاهد') + (isPdf ? '.pdf' : '.jpg'));
         const u = URL.createObjectURL(b);
         const l = document.createElement('a');
         l.href = u;
-        l.download = qfSafeName(qfAttName(a) || 'شاهد') + (qfAttKind(a) === 'pdf' ? '.pdf' : '.jpg');
+        l.download = nm;
         document.body.appendChild(l); l.click(); l.remove();
         setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
       } catch (e) { toast('تعذّر تنزيل الملف'); }
@@ -3609,12 +3818,12 @@ function qfViewList(photos, idx, label, z) {
 function qfView(id, idx) {
   const r = QF_SUBS.find(function (x) { return x.id === id; });
   if (!r) return;
-  qfViewList(r.photos || [], idx, qfWitness(r));
+  qfViewList(r.photos || [], idx, qfWitness(r), 0, r);
 }
 function qfGroupView(gi) {
   const g = QF_GROUPS[gi];
   if (!g || !g.photos || !g.photos.length) return;
-  qfViewList(g.photos, 0, g.name);
+  qfViewList(g.photos, 0, g.name, 0, (g.rows && g.rows[0]) || null);
 }
 
 
@@ -5401,7 +5610,7 @@ function qfOpenWitness(nameEnc, code) {
 function qfWitFull() {
   const p = QF_WP;
   if (!p || !p.photos.length) return;
-  qfViewList(p.photos.map(function (x) { return x.a; }), p.cur, p.name, 140);
+  qfViewList(p.photos.map(function (x) { return x.a; }), p.cur, p.name, 140, (p.rows && p.rows[0]) || null);
 }
 function qfWitClose() {
   const ov = document.getElementById('qf-wp-ov');
@@ -5493,14 +5702,20 @@ function qfWitPanel() {
 }
 async function qfWitDecide(status, note) {
   const p = QF_WP; if (!p) return;
-  toast('بنسجّل القرار…');
+  const rows = p.rows.slice();
+  const prev = rows.map(function (r) { return { status: r.status, decisionNote: r.decisionNote }; });
+  rows.forEach(function (r) { r.status = status; r.decisionNote = note || ''; });
+  toast(status === 'ok' ? ('اتعمد الشاهد — ' + ar(rows.length) + ' ملف') : (status === 'rec' ? 'اترشّح الشاهد للمدير' : 'اترجّع الشاهد'));
+  qfWitClose();
+  try { render(); } catch (e) {}
   try {
-    for (let i = 0; i < p.rows.length; i++) await QF_STORE.decide(p.rows[i].id, status, note || '');
-    toast(status === 'ok' ? ('اتعمد الشاهد — ' + ar(p.rows.length) + ' ملف') : (status === 'rec' ? 'اترشّح الشاهد للمدير' : 'اترجّع الشاهد'));
-    qfWitClose();
-    await qfReload();
-    render();
-  } catch (e) { toast((e && e.message) || 'تعذّر تسجيل القرار'); }
+    if (QF_STORE.decideMany && rows.length > 1) await QF_STORE.decideMany(rows.map(function (r) { return r.id; }), status, note || '');
+    else { for (let i = 0; i < rows.length; i++) await QF_STORE.decide(rows[i].id, status, note || ''); }
+  } catch (e) {
+    rows.forEach(function (r, i) { r.status = prev[i].status; r.decisionNote = prev[i].decisionNote; });
+    toast((e && e.message) || 'تعذّر تسجيل القرار');
+    try { render(); } catch (e2) {}
+  }
 }
 async function qfWitBackSend() {
   const el = document.getElementById('qf-wp-note');
@@ -5530,7 +5745,7 @@ function qfViewWitness(nameEnc, code) {
   const photos = [];
   rows.forEach(function (r) { (r.photos || []).forEach(function (a) { photos.push(a); }); });
   if (!photos.length) { toast('مفيش صور على الشاهد ده'); return; }
-  qfViewList(photos, 0, name);
+  qfViewList(photos, 0, name, 0, rows[0] || null);
 }
 function qfBundleWitnessCode(nameEnc, code, mode) { qfBundleWitness(decodeURIComponent(nameEnc), stdOf(code), mode); }
 let QF_NAME_IDS = [];
