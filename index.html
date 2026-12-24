@@ -3383,9 +3383,17 @@ function qfCritMeta(r) {
 }
 function qfCritLine(m) { return 'المحك ' + ar(m.code) + (m.title ? ' — ' + m.title : ''); }
 function qfStdLine(m) { return 'المعيار ' + ar(m.stdN) + (m.stdName ? ' — ' + m.stdName : ''); }
+function qfOwnerUser(m) {
+  const u = String(m.officerUser || '').trim();
+  const n = String(m.officer || '').trim();
+  if (!u || !n) return '';
+  if (u === n || n.indexOf(u) > -1) return '';
+  return u;
+}
 function qfOwnerLine(m) {
   const a = m.owner ? ('مسئول المحك: ' + m.owner) : '';
-  const b = m.officer ? ('مسئول المعيار: ' + m.officer + (m.officerUser ? ' (' + m.officerUser + ')' : '')) : '';
+  const u = qfOwnerUser(m);
+  const b = m.officer ? ('مسئول المعيار: ' + m.officer + (u ? ' (' + u + ')' : '')) : '';
   return [a, b].filter(Boolean).join(' · ');
 }
 function qfDlStamp() {
@@ -3483,7 +3491,7 @@ async function qfPdfCover(row, nFiles, label) {
   const rows = [
     ['تفاصيل المحك', m.need || '—'],
     ['مسئول المحك', m.owner || '—'],
-    ['مسئول المعيار', (m.officer || '—') + (m.officerUser ? ' (' + m.officerUser + ')' : '')],
+    ['مسئول المعيار', (m.officer || '—') + (qfOwnerUser(m) ? ' (' + qfOwnerUser(m) + ')' : '')],
     ['الشاهد', (label || m.witness || '—')],
     ['مقدّم الشاهد', m.author || m.witness || '—'],
     ['تاريخ الشاهد', m.date || '—'],
