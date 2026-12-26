@@ -3685,6 +3685,11 @@ function screenDash() {
       <p class="small" style="margin:0 0 10px">كل شاهد اترفع على أي معيار بيظهر هنا أول ما يترفع — تعتمده أو ترجّعه من غير ما تفتح كل معيار.</p>
       <button class="btn btn-gold" style="margin:0" onclick="go('inbox')">${ic('i-check-doc')} افتح الصندوق (${ar(waits)} بانتظار المراجعة)</button>
     </div>
+    <div class="block">
+      <h3 style="margin:0 0 2px">${ic('i-user')} حسابك</h3>
+      <p class="small" style="margin:0 0 10px">تقدر تغيّر كلمة السر بتاعتك في أي وقت — من غير ما تحتاج حد.</p>
+      <button class="btn btn-ghost" style="margin:0" onclick="go('pass')">${ic('i-user')} تغيير كلمة سر حسابي</button>
+    </div>
     ${(qfSession() || {}).admin ? `<div class="block" style="border:2px solid #c6922f;background:#fffdf6">
       <h3 style="margin:0 0 2px">${ic('i-user')} أدوات المدير</h3>
       <p class="small" style="margin:0 0 10px">كل حاجة بتتحكم فيها من هنا.</p>
@@ -4091,6 +4096,8 @@ function screenPass(forced) {
     <div class="block">
       <h3>${ic('i-user')} كلمة سر جديدة</h3>
       <p class="small">٦ حروف أو أرقام على الأقل. بتتحفظ على حسابك في Supabase وبتشتغل على أي جهاز.</p>
+      ${forced ? '' : `<div class="fld-label">كلمة السر الحالية</div>
+      <input id="qf-curpw" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••">`}
       <div class="fld-label">كلمة السر الجديدة</div>
       <input id="qf-newpw" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••">
       <div class="fld-label">تأكيد كلمة السر</div>
@@ -4109,10 +4116,34 @@ async function qfChangeMyPassword(forced) {
   const np2 = ((el2 ? el2.value : '') || '').trim();
   if (err) err.style.display = 'none';
   const fail = m => { if (err) { err.textContent = m; err.style.display = 'block'; } };
+  const curEl = document.getElementById('qf-curpw');
+  const cur = ((curEl ? curEl.value : '') || '').trim();
+  if (!forced && !cur) return fail('اكتب كلمة السر الحالية');
   if (np.length < 6) return fail('٦ حروف أو أرقام على الأقل');
   if (np !== np2) return fail('كلمتين السر مش متطابقتين');
+  if (cur && np === cur) return fail('كلمة السر الجديدة لازم تكون مختلفة عن الحالية');
   qfBusyStart(btn, 'جارى الحفظ…');
   try {
+    if (!forced) {
+      const a0 = qfAuthRead() || {};
+      const em0 = (a0.email || '').trim();
+      if (!em0) throw new Error('انتهت الجلسة — ادخل تاني');
+      let rv;
+      try {
+        rv = await fetch(QF_SB.url + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { 'apikey': QF_SB.key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: em0, password: cur })
+        });
+      } catch (e) { throw new Error('الشبكة مش واصلة — جرّب تاني'); }
+      if (!rv.ok) throw new Error('كلمة السر الحالية غلط');
+      const jv = await rv.json();
+      qfAuthWrite(Object.assign({}, a0, {
+        access_token: jv.access_token,
+        refresh_token: jv.refresh_token || a0.refresh_token,
+        expires_at: Math.floor(Date.now() / 1000) + (jv.expires_in || 3600)
+      }));
+    }
     const t = await qfToken();
     if (!t) throw new Error('انتهت الجلسة — ادخل تاني');
     const r = await fetch(QF_SB.url + '/auth/v1/user', {
