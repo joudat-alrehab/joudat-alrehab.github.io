@@ -6157,6 +6157,9 @@ function render() {
     }
   } catch (e) {}
 }
+window.addEventListener('load', function () {
+  qfLoadOfficial().then(function () { setTimeout(function () { try { render(); } catch (e) {} }, 60); }).catch(function () {});
+});
 window.addEventListener('load', render);
 window.addEventListener('hashchange', render);
 window.addEventListener('hashchange', qfBootContent);
