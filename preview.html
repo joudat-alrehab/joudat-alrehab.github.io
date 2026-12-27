@@ -1978,7 +1978,7 @@ let QF_OFF = null;
 let QF_OFF_P = null;
 function qfLoadOfficial() {
   if (QF_OFF_P) return QF_OFF_P;
-  QF_OFF_P = fetch('official.json?v=2', { cache: 'force-cache' }).then(function (r) {
+  QF_OFF_P = fetch('official.json?v=130', { cache: 'default' }).then(function (r) {
     return r.ok ? r.json() : null;
   }).then(function (j) { QF_OFF = j; return j; }).catch(function () { return null; });
   return QF_OFF_P;
