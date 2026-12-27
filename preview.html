@@ -2026,7 +2026,8 @@ function qfSeqOf(r) {
 /* الكود اللي بيظهر: المعيار-المؤشر-الشاهد-التسلسل + المرجع الرسمي المطبوع */
 function qfCodeOf(r) {
   const p = qfSubParsed(r || {});
-  const hasItem = !!qfItemOf(r);
+  /* الكود بيتحسب من بند رسمي مكتوب صريح في الشاهد فقط — من غير تخمين، عشان مفيش شاهد ياخد كود مش كوده */
+  const hasItem = !!p.item;
   const base = (hasItem ? qfItemOf(r) : String((r && r.code) || '1-1'));
   const parts = base.split('-');
   if (hasItem) { while (parts.length < 3) parts.push('0'); }
