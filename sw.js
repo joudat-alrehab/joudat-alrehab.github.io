@@ -1,5 +1,5 @@
 /* جودة الرحاب — service worker: يخلي التطبيق يفتح بسرعة من الكاش ويجيب أي تحديث في الخلفية */
-const CACHE = 'joudat-quality-v68';
+const CACHE = 'joudat-quality-v69';
 const SHELL = ['/manifest.webmanifest'];
 
 self.addEventListener('install', event => {
