@@ -1974,11 +1974,12 @@ async function qfLoadSite() {
 function QFS(k, d) { const v = (QF_SITE || {})[k]; return (v === undefined || v === null || v === '') ? d : v; }
 
 /* ---------------- الأكواد الرسمية + المحتوى الرسمي (من ملف الوزارة) ---------------- */
+const QF_BUILD = '132';
 let QF_OFF = null;
 let QF_OFF_P = null;
 function qfLoadOfficial() {
   if (QF_OFF_P) return QF_OFF_P;
-  QF_OFF_P = fetch('official.json?v=130', { cache: 'default' }).then(function (r) {
+  QF_OFF_P = fetch('official.json?v=' + QF_BUILD, { cache: 'default' }).then(function (r) {
     return r.ok ? r.json() : null;
   }).then(function (j) { QF_OFF = j; return j; }).catch(function () { return null; });
   return QF_OFF_P;
