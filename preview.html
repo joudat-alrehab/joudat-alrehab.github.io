@@ -4034,7 +4034,7 @@ function qfViewList(photos, idx, label, z, row) {
     const inner = qfAttKind(a) === 'pdf' ? `<iframe src="${src}" title="PDF"></iframe>` : `<img src="${src}" alt="">`;
     const _k = row ? qfCodeOf(row) : null;
     ov.innerHTML = inner
-      + (_k ? `<div class="lb-code" dir="rtl">${qfDigIso(_k.full)}<span>المرجع الرسمي ${qfDigIso(_k.ref)}${(_k.name || label) ? ' · ' + esc(qfCut(_k.name || label, 60)) : ''}</span></div><div class="lb-school" dir="rtl">${esc(QFS('school', 'مدرسة الرحاب الثانوية المشتركة ببرشوم'))}</div>` : '')
+      + (_k ? `<div class="lb-code" dir="rtl">الكود ${qfDigIso(_k.full)}<span>المرجع الرسمي ${qfDigIso(_k.ref)}${(_k.name || label) ? ' · ' + esc(qfCut(_k.name || label, 60)) : ''}</span></div><div class="lb-school" dir="rtl">${esc(QFS('school', 'مدرسة الرحاب الثانوية المشتركة ببرشوم'))}</div>` : '')
       + `<div class="lb-count">${esc(label || '')}${label ? ' · ' : ''}${ar(cur + 1)} من ${ar(photos.length)}</div>`
       + (photos.length > 1 ? `<button type="button" class="lb-prev" aria-label="اللي قبله">‹</button><button type="button" class="lb-next" aria-label="اللي بعده">›</button>` : '')
       + `<button type="button" class="lb-pr">طباعة</button><button type="button" class="lb-dl">تنزيل</button><button type="button" class="close">×</button>`;
