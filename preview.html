@@ -2025,11 +2025,12 @@ function qfSeqOf(r) {
 /* الكود اللي بيظهر: المعيار-المؤشر-الشاهد-التسلسل + المرجع الرسمي المطبوع */
 function qfCodeOf(r) {
   const p = qfSubParsed(r || {});
-  const base = (qfItemOf(r) || String((r && r.code) || '1-1-0'));
+  const hasItem = !!qfItemOf(r);
+  const base = (hasItem ? qfItemOf(r) : String((r && r.code) || '1-1'));
   const parts = base.split('-');
-  while (parts.length < 3) parts.push('0');
-  const three = parts.slice(0, 3).join('-');
-  const seq = qfItemOf(r) ? qfSeqOf(r) : 0;
+  if (hasItem) { while (parts.length < 3) parts.push('0'); }
+  const three = parts.slice(0, hasItem ? 3 : 2).join('-');
+  const seq = hasItem ? qfSeqOf(r) : 0;
   const full = seq ? (three + '-' + seq) : three;
   return { full: full, three: three, ref: qfRev(three), item: p.item, seq: seq, name: p.name };
 }
@@ -2938,7 +2939,7 @@ function qfOfficialBlock(c) {
     <div class="ocode-row">${qfCritCodeBadge(c.code)}<span class="small">الكود الأساسي = المعيار-المؤشر-الشاهد-التسلسل، وتحت الكود المرجع المطبوع في ملف الوزارة</span></div>
     ${items.map(function (it) {
       return `<div class="doc-item">
-        <div class="dh">${qfItemCodeBadge(it.code)}<div class="dt">${esc(it.desc)}</div></div>
+        <div class="dh">${qfItemCodeBadge(it.code)}<div class="dt">${esc(it.desc)}${it.pg ? '<div class="small" style="opacity:.65;margin-top:2px">صفحة ' + ar(it.pg) + ' في ملف أدوات جمع البيانات</div>' : ''}</div></div>
         <ul class="ex-list" style="margin-top:8px">${it.docs.map(function (d, di) {
           return `<li style="align-items:center"><span style="flex:1">${esc(d)}</span>
             <button type="button" class="chip" style="margin:0;padding:4px 8px" onclick="qfPickDoc('${it.code}',${di})">اختار كشاهد</button></li>`;
