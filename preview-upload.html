@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061a43">
+<title>جودة الرحاب — الشواهد الرسمية ورفع الملفات</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:'Cairo';font-style:normal;font-weight:600 900;font-display:swap;src:url('cairo-600-900-ar.woff2') format('woff2')}
+@font-face{font-family:'Cairo';font-style:normal;font-weight:600 900;font-display:swap;src:url('cairo-600-900-lat.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('ibm-plex-sans-arabic-400-ar.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('ibm-plex-sans-arabic-400-lat.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('ibm-plex-sans-arabic-600-ar.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('ibm-plex-sans-arabic-600-lat.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('ibm-plex-sans-arabic-700-ar.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('ibm-plex-sans-arabic-700-lat.woff2') format('woff2')}
+:root{
+  --navy:#061a43;--navy-2:#0b3d91;--gold:#c6922f;--gold-2:#e2bb6b;
+  --ivory:#f7f5ef;--card:#fff;--line:#e3dccb;--line-2:#efe9dc;
+  --ink:#0e1729;--muted:#5b6474;--ok:#1f7a52;--ok-bg:#e7f3ed;
+  --warn:#b8801a;--warn-bg:#fcf1da;--bad:#bf3b2c;--bad-bg:#fbe9e6;
+  --shadow:0 10px 24px rgba(6,26,67,.07),0 1px 2px rgba(6,26,67,.05);
+  --shadow-lg:0 18px 40px rgba(6,26,67,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ivory);color:var(--ink);font-family:'IBM Plex Sans Arabic','Cairo',system-ui,sans-serif;font-weight:500;line-height:1.75;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4{font-family:'Cairo','IBM Plex Sans Arabic',sans-serif;font-weight:800;margin:0;line-height:1.35}
+button{font-family:inherit;border:0;background:none;cursor:pointer;color:inherit}
+a{color:var(--navy-2)}
+.top{background:linear-gradient(180deg,#0b3d91 0%,#071a4a 100%);color:#fff;padding:14px 16px 12px;box-shadow:0 6px 18px rgba(7,26,74,.2)}
+.top .row{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:19px;color:#fff}
+.top .sub{font-size:12px;color:#c7d8f5}
+.top .who{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:12.5px}
+.pill{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.gold{background:linear-gradient(135deg,#e0b45a,#c6922f 55%,#b3811f);color:#0b1b3a}
+.linkbtn{color:#fff;font-size:12px;text-decoration:underline;opacity:.9}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin:0 0 14px}
+.hint{display:flex;gap:10px;align-items:flex-start;background:#eef4ff;border:1px solid #c9d9f5;color:#123b7a;border-radius:14px;padding:10px 12px;font-size:13.5px;margin-bottom:14px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.search{flex:1;min-width:220px;position:relative}
+.search input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:14px}
+.search input:focus{outline:2px solid #c9d9f5;border-color:#9bb8ee}
+.chipf{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.chipf.on{background:var(--navy-2);border-color:var(--navy-2);color:#fff}
+.std{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.std > summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.std > summary::-webkit-details-marker{display:none}
+.std .num{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#0b3d91,#071a4a);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Cairo',sans-serif;font-weight:800;font-size:17px;flex:none}
+.std .t{flex:1;min-width:0}
+.std .t b{display:block;font-family:'Cairo',sans-serif;font-size:16px}
+.std .t small{color:var(--muted);font-size:12px}
+.std .side{font-size:12px;color:var(--muted);white-space:nowrap}
+.std[data-locked="1"] > summary{opacity:.55}
+.stdbody{padding:0 14px 14px;border-top:1px solid var(--line-2)}
+.ind{border:1px solid var(--line-2);border-radius:14px;padding:12px 13px;margin:12px 0 0;background:#fcfbf7}
+.ind h4{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ind h4 .nm{flex:1;min-width:180px}
+.code{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:3px 9px;border-radius:10px;background:#0b3d91;color:#fff;font-family:'Cairo',sans-serif;line-height:1.15;white-space:nowrap}
+.code b{font-size:14px;font-weight:800;letter-spacing:.5px}
+.code i{font-style:normal;font-size:9px;opacity:.85}
+.code.sm b{font-size:12.5px}
+.code.ghost{background:#eef4ff;color:#0b3d91;border:1px solid #c9d9f5}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 0}
+.item .ih{display:flex;gap:8px;align-items:flex-start}
+.item .dt{flex:1;min-width:0;font-size:13.5px;line-height:1.65}
+.item .pg{font-size:11px;color:var(--muted);margin-top:2px}
+.docs{margin:8px 0 0;padding:0;list-style:none}
+.doc{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:9px 10px;border:1px solid var(--line-2);border-radius:10px;background:#fbfcff;margin:6px 0 0;font-size:13px;line-height:1.6;transition:background .12s,border-color .12s}
+.doc:hover{background:#eef4ff;border-color:#b9cdf2}
+.doc .dtx{flex:1;min-width:0}
+.doc .up{flex:none;display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.doc .up .cnt{background:var(--ok-bg);color:var(--ok);border-radius:999px;padding:1px 8px;font-weight:700}
+.doc .go{flex:none;background:linear-gradient(135deg,#e0b45a,#c6922f 55%,#b3811f);color:#0b1b3a;border-radius:9px;padding:5px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.doc[data-ro="1"] .go{display:none}
+.sub{border-top:1px dashed #e2e8f0;margin-top:8px;padding-top:6px;font-size:12.5px;color:#475569}
+.sub summary{cursor:pointer;color:#0b3d91;font-weight:700}
+.sub ul,.sub ol{margin:6px 0 0;padding-inline-start:20px}
+.sub li{margin:3px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px;background:#eef2f8;color:var(--navy)}
+.btn-gold{background:linear-gradient(135deg,#e0b45a,#c6922f 55%,#b3811f);color:#0b1b3a;box-shadow:0 10px 22px rgba(198,146,47,.3)}
+.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,16,43,.55);backdrop-filter:blur(2px)}
+.sheet[hidden]{display:none}
+.sheet .box{background:#fff;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);padding:0 0 18px}
+@media(min-width:760px){.sheet{align-items:center;padding:20px}.sheet .box{border-radius:20px}}
+.sheet .hd{position:sticky;top:0;background:#fff;padding:14px 16px 10px;border-bottom:1px solid var(--line-2);display:flex;gap:10px;align-items:flex-start;z-index:2}
+.sheet .hd h2{font-size:16.5px;flex:1;min-width:0}
+.sheet .x{flex:none;width:34px;height:34px;border-radius:10px;background:#f1f4f9;color:#33415c;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.sheet .bd{padding:12px 16px 0}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:13px;margin:10px 0 0}
+.kv dt{color:var(--muted);font-size:12px}
+.kv dd{margin:0}
+.req{background:#fbf7ec;border:1px solid #ecdfc0;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.req b{color:#8a5c00}
+.drop{border:2px dashed #c9d9f5;border-radius:14px;background:#f7faff;padding:16px;text-align:center;margin-top:12px}
+.drop b{display:block;font-family:'Cairo',sans-serif;font-size:14px;margin-bottom:2px}
+.drop small{color:var(--muted);font-size:12px}
+.drop input{display:none}
+.flist{list-style:none;margin:10px 0 0;padding:0}
+.flist li{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line-2);border-radius:10px;margin-top:6px;font-size:12.5px}
+.flist img{width:34px;height:34px;object-fit:cover;border-radius:7px;border:1px solid var(--line-2)}
+.flist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flist .rm{color:var(--bad);font-weight:700}
+.note{width:100%;min-height:64px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:13.5px;margin-top:10px;resize:vertical}
+.act{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.act .st{font-size:12.5px;color:var(--muted)}
+.done{background:var(--ok-bg);border:1px solid #bfe0cf;color:#155e3f;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.err{background:var(--bad-bg);border:1px solid #f2c6bf;color:#8d2a1e;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.login{max-width:430px;margin:34px auto 0}
+.login h2{font-size:20px;margin-bottom:4px}
+.login p{color:var(--muted);font-size:13px;margin:4px 0 14px}
+.f{margin-top:10px}
+.f label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.f input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#fff}
+.f input:focus{outline:2px solid #c9d9f5;border-color:#9bb8ee}
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;max-width:420px;background:#0b1b3a;color:#fff;padding:11px 16px;border-radius:12px;font-size:13.5px;text-align:center;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none;z-index:90}
+.toast.on{opacity:1;transform:none}
+.empty{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div>
+      <h1>جودة الرحاب — الشواهد الرسمية</h1>
+      <div class="sub">مدرسة الرحاب الثانوية المشتركة ببرشوم · إدارة قها التعليمية · أدوات جمع البيانات ٢٠٢٦/٢٠٢٧</div>
+    </div>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+<main class="wrap" id="app"><div class="empty">بيفتح…</div></main>
+<div class="sheet" id="sheet" hidden></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ إعدادات ============ */
+var SB = { url: 'https://opwhqgzxurumijuggrxd.supabase.co', key: 'sb_publishable_km-5aABHHvkq5mlMjuiIVg_GmnFVojI' };
+var AUTH_KEY = 'qf_auth_v1';
+var AUTH_DOMAIN = 'alrehab-quality.local';
+var ALIASES = { 'admin': 'mrbasem2781989@gmail.com', 'المدير': 'mrbasem2781989@gmail.com', 'الادمن': 'mrbasem2781989@gmail.com', 'ادمن': 'mrbasem2781989@gmail.com' };
+var PHOTO_MAX = 1400, PHOTO_Q = 0.82;
+
+var ST = { off: null, subs: [], profile: null, openStd: 0, q: '', cur: null, busy: false, files: [] };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function iso(s) { return '\u2066' + String(s == null ? '' : s) + '\u2069'; }
+function codeAr(code) { return iso(String(code || '').split('-').map(function (x) { return ar(x); }).join('-')); }
+function revCode(code) { return String(code || '').split('-').reverse().join('-'); }
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 3200);
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+/* ============ الدخول (نفس حساب المنصة) ============ */
+function authRead() { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { return null; } }
+function authWrite(v) { try { v ? localStorage.setItem(AUTH_KEY, JSON.stringify(v)) : localStorage.removeItem(AUTH_KEY); } catch (e) {} }
+function uidOf(tok) { try { var p = tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(atob(p)).sub || ''; } catch (e) { return ''; } }
+function apiFetch(url, opts, ms) {
+  var o = Object.assign({}, opts || {}), ctl = null, timer = null;
+  if (typeof AbortController !== 'undefined') { ctl = new AbortController(); o.signal = ctl.signal; timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 25000); }
+  return fetch(url, o).finally(function () { if (timer) clearTimeout(timer); });
+}
+async function token() {
+  var a = authRead();
+  if (!a || !a.access_token) return null;
+  if (a.expires_at && Math.floor(Date.now() / 1000) < a.expires_at - 60) return a.access_token;
+  if (!a.refresh_token) { authWrite(null); return null; }
+  var r = await fetch(SB.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: a.refresh_token }) });
+  if (!r.ok) { authWrite(null); return null; }
+  var j = await r.json();
+  authWrite(Object.assign({}, a, { access_token: j.access_token, refresh_token: j.refresh_token || a.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600) }));
+  return authRead().access_token;
+}
+async function profileOf(tok) {
+  var id = uidOf(tok); if (!id) return null;
+  var r = await apiFetch(SB.url + '/rest/v1/qf_profiles?select=username,role,std,name,must_change_password&id=eq.' + id, { headers: { apikey: SB.key, Authorization: 'Bearer ' + tok } }, 15000);
+  if (!r.ok) return null;
+  var rows = await r.json();
+  return (rows && rows[0]) || null;
+}
+async function claimAccount(username) {
+  var r = await apiFetch(SB.url + '/functions/v1/claim', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'claim', username: username }) }, 25000);
+  var j = await r.json().catch(function () { return {}; });
+  if (r.status === 409) throw new Error('الحساب ده اتفتح قبل كده — ادخل بالباسورد بتاعك');
+  if (r.status === 404) throw new Error('اسم المستخدم مش موجود');
+  if (!r.ok || !j.password) throw new Error('تعذّر فتح الحساب — كلّم المدير');
+  return j;
+}
+async function login(u, p) {
+  var raw = String(u || '').trim(), id = raw.toLowerCase();
+  if (!id) throw new Error('اكتب اسم المستخدم');
+  var email = '', pw = String(p || '').trim();
+  if (id.indexOf('@') > -1) email = id;
+  else if (ALIASES[id] || ALIASES[raw]) email = ALIASES[id] || ALIASES[raw];
+  else {
+    var mapped = '';
+    try {
+      var rm = await apiFetch(SB.url + '/rest/v1/rpc/qf_login_email', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_username: raw }) }, 12000);
+      if (rm.ok) { var t = await rm.json(); if (typeof t === 'string' && t) mapped = t; }
+    } catch (e) {}
+    email = mapped || (id + '@' + AUTH_DOMAIN);
+  }
+  if (!pw) {
+    if (email.indexOf('@' + AUTH_DOMAIN) < 0) throw new Error('الحساب ده محتاج كلمة السر');
+    var claimed = await claimAccount(id);
+    email = claimed.email || email; pw = claimed.password;
+  }
+  var r = await apiFetch(SB.url + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: pw }) }, 25000);
+  if (!r.ok) {
+    if (r.status === 429) throw new Error('محاولات دخول كتير — استنى دقيقة وجرّب تاني');
+    throw new Error('اسم المستخدم أو كلمة السر غلط');
+  }
+  var j = await r.json(), prof = null;
+  for (var i = 0; i < 3 && !prof; i++) { prof = await profileOf(j.access_token); if (!prof && i < 2) await sleep(700); }
+  if (!prof) throw new Error('الدخول نجح لكن ماقدرتش أجيب صلاحياتك — جرّب تاني');
+  authWrite({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: email, profile: prof });
+  return prof;
+}
+function sess() { var a = authRead(); return (a && a.profile) ? a.profile : null; }
+function logout() { authWrite(null); ST.profile = null; ST.subs = []; render(); }
+
+/* ============ البيانات ============ */
+async function loadOff() {
+  var r = await fetch('official.json?v=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('ملف المحتوى الرسمي مش موجود (' + r.status + ')');
+  return await r.json();
+}
+async function loadSubs() {
+  var t = await token(); if (!t) return [];
+  try {
+    var r = await fetch(SB.url + '/rest/v1/qf_submissions?select=id,standard,code,witness,status,created_at&order=created_at.desc&limit=3000', { headers: { apikey: SB.key, Authorization: 'Bearer ' + t } });
+    if (!r.ok) return [];
+    return await r.json();
+  } catch (e) { return []; }
+}
+function itemOfRow(row) {
+  var w = String((row && row.witness) || '');
+  var m = w.match(/^\s*(\d+-\d+-\d+)\s*\|/);
+  return m ? m[1] : '';
+}
+function stdOfItem(code) { return parseInt(String(code || '').split('-')[0], 10) || 0; }
+function stdName(n) {
+  var s = ((ST.off && ST.off.standards) || []).filter(function (x) { return +x.n === +n; })[0];
+  return s ? s.name : ('المعيار ' + n);
+}
+function countsByItem() {
+  var m = {};
+  (ST.subs || []).forEach(function (r) {
+    var it = itemOfRow(r); if (!it) return;
+    var e = m[it] || (m[it] = { n: 0, ok: 0, wait: 0, back: 0 });
+    e.n++; if (r.status === 'ok') e.ok++; else if (r.status === 'back') e.back++; else e.wait++;
+  });
+  return m;
+}
+function canSee(n) {
+  var p = ST.profile || {};
+  if (p.role === 'admin' || p.role === 'qo' || p.role === 'dl') return true;
+  return +p.std === +n;
+}
+function canUpload(n) {
+  var p = ST.profile || {};
+  if (p.role === 'dl') return false;
+  if (p.role === 'admin' || p.role === 'qo') return true;
+  return +p.std === +n;
+}
+function roleName(p) {
+  if (!p) return '';
+  if (p.role === 'admin') return 'المدير';
+  if (p.role === 'qo') return 'مسئول الجودة';
+  if (p.role === 'dl') return 'تحميل الملفات';
+  return 'مسئول المعيار ' + ar(p.std || '');
+}
+
+/* ============ الواجهة ============ */
+function loginScreen(err) {
+  return '<div class="card login">'
+    + '<h2>الدخول</h2>'
+    + '<p>ادخل بنفس اسم المستخدم وكلمة السر بتوع منصة جودة الرحاب.</p>'
+    + (err ? '<div class="err">' + esc(err) + '</div>' : '')
+    + '<div class="f"><label for="u">اسم المستخدم</label><input id="u" autocomplete="username" placeholder="مثال: q1" value=""></div>'
+    + '<div class="f"><label for="p">كلمة السر</label><input id="p" type="password" autocomplete="current-password" placeholder="سيبها فاضية أول مرة بس"></div>'
+    + '<div class="act"><button class="btn btn-gold" id="go">دخول</button><span class="st" id="gost"></span></div>'
+    + '<p style="margin-top:14px">أول دخول لأي حساب جديد: سيب كلمة السر فاضية، وهيتفتح ويتعمله باسورد تلقائي، وبعدها تقدر تغيّره من المنصة الأساسية.</p>'
+    + '</div>';
+}
+function bindLogin() {
+  var btn = $('go'); if (!btn) return;
+  function submit() {
+    var u = ($('u') || {}).value || '', p = ($('p') || {}).value || '';
+    btn.disabled = true; $('gost').textContent = 'بيدخل…';
+    login(u, p).then(function (prof) {
+      ST.profile = prof;
+      return boot();
+    }).catch(function (e) {
+      btn.disabled = false; $('gost').textContent = '';
+      var box = document.querySelector('.login');
+      if (box) { var old = box.querySelector('.err'); if (old) old.remove(); var d = document.createElement('div'); d.className = 'err'; d.textContent = (e && e.message) || 'تعذّر الدخول'; box.querySelector('h2').insertAdjacentElement('afterend', d); }
+    });
+  }
+  btn.addEventListener('click', submit);
+  ['u', 'p'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); }); });
+}
+function docRow(std, indCode, item, docText, di, counts, ro) {
+  var c = counts[item.code] || null;
+  var chip = c ? '<span class="cnt">' + ar(c.n) + ' مرفوع</span>' : '<span>لسه مرفوع</span>';
+  return '<li><button type="button" class="doc" data-ro="' + (ro ? 1 : 0) + '" data-item="' + esc(item.code) + '" data-di="' + di + '" data-std="' + std + '" data-ind="' + esc(indCode) + '">'
+    + '<span class="dtx">' + esc(docText) + '</span>'
+    + '<span class="up">' + chip + '</span>'
+    + '<span class="go">ارفع شواهد</span></button></li>';
+}
+function itemBlock(std, indCode, indTitle, item, counts, ro) {
+  var h = '<div class="item">'
+    + '<div class="ih"><span class="code sm"><b>' + codeAr(item.code) + '</b><i>المرجع ' + codeAr(revCode(item.code)) + '</i></span>'
+    + '<div class="dt">' + esc(item.desc || '')
+    + (item.pg ? '<div class="pg">صفحة ' + ar(item.pg) + ' في ملف أدوات جمع البيانات</div>' : '')
+    + '</div></div>'
+    + '<ul class="docs">';
+  (item.docs || []).forEach(function (d, i) { h += docRow(std, indCode, item, d, i, counts, ro); });
+  h += '</ul>';
+  if (item.notes && item.notes.length) {
+    h += '<details class="sub"><summary>ملاحظات وقت الزيارة</summary><ul>' + item.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+  }
+  if (item.qs && item.qs.length) {
+    h += '<details class="sub"><summary>أسئلة المقابلة' + (item.aud ? ' — ' + esc(item.aud) : '') + '</summary><ol>' + item.qs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></details>';
+  }
+  return h + '</div>';
+}
+function indBlock(std, indCode, ind, counts, ro) {
+  var h = '<div class="ind"><h4><span class="code ghost"><b>' + codeAr(indCode) + '</b><i>المرجع ' + codeAr(revCode(indCode)) + '</i></span>'
+    + '<span class="nm">' + esc(ind.t || '') + '</span>'
+    + '<span class="side" style="font-size:11.5px;color:#5b6474">' + ar((ind.items || []).length) + ' شاهد</span></h4>';
+  (ind.items || []).forEach(function (it) { h += itemBlock(std, indCode, ind.t, it, counts, ro); });
+  return h + '</div>';
+}
+function stdBody(n, counts) {
+  var inds = ST.off.ind || {}, h = '';
+  Object.keys(inds).forEach(function (k) {
+    if (stdOfItem(k) !== +n) return;
+    h += indBlock(+n, k, inds[k], counts, !canUpload(n));
+  });
+  return h;
+}
+function stdSection(n, counts) {
+  var inds = ST.off.ind || {}, items = 0, indsN = 0, mine = 0;
+  Object.keys(inds).forEach(function (k) {
+    if (stdOfItem(k) !== +n) return;
+    indsN++; var arr = inds[k].items || []; items += arr.length;
+    arr.forEach(function (it) { if (counts[it.code]) mine++; });
+  });
+  var open = (+ST.profile.std === +n) || ST.profile.role === 'admin' || ST.profile.role === 'qo' || ST.profile.role === 'dl';
+  var locked = !canSee(n);
+  return '<details class="std" data-n="' + n + '"' + (locked ? ' data-locked="1"' : '') + (ST.openStd === +n ? ' open' : '') + '>'
+    + '<summary><span class="num">' + ar(n) + '</span>'
+    + '<span class="t"><b>' + esc(stdName(n)) + '</b><small>' + (locked ? 'مش من معيارك' : (ar(indsN) + ' مؤشر · ' + ar(items) + ' شاهد · اترفع منهم ' + ar(mine))) + '</small></span>'
+    + '<span class="side">' + (locked ? '🔒' : '') + '</span></summary>'
+    + '<div class="stdbody" data-body="' + n + '">' + (locked ? '<div class="empty">المعيار ده مش بتاع حسابك.</div>' : '<div class="empty">بيفتح…</div>') + '</div>'
+    + '</details>';
+}
+function searchBlock(counts) {
+  var q = ST.q.trim();
+  if (q.length < 2) return '';
+  var out = [], inds = ST.off.ind || {};
+  Object.keys(inds).forEach(function (k) {
+    var ind = inds[k];
+    (ind.items || []).forEach(function (it) {
+      (it.docs || []).forEach(function (d, i) {
+        var hay = (it.code + ' ' + (it.desc || '') + ' ' + d + ' ' + (ind.t || '')).toLowerCase();
+        if (hay.indexOf(q.toLowerCase()) > -1) out.push({ k: k, ind: ind, it: it, d: d, i: i });
+      });
+    });
+  });
+  if (!out.length) return '<div class="card empty">مفيش شاهد فيه «' + esc(q) + '»</div>';
+  var shown = out.slice(0, 60);
+  var h = '<div class="card"><h3 style="font-size:15px;margin-bottom:6px">نتيجة البحث (' + ar(out.length) + ')</h3>';
+  shown.forEach(function (o) {
+    var n = stdOfItem(o.k);
+    if (!canSee(n)) return;
+    h += '<div class="item"><div class="ih"><span class="code sm"><b>' + codeAr(o.it.code) + '</b></span><div class="dt">'
+      + '<div style="font-size:11.5px;color:#5b6474">المعيار ' + ar(n) + ' · ' + esc(stdName(n)) + ' · ' + esc(o.ind.t || '') + '</div>'
+      + esc(o.it.desc || '') + '</div></div><ul class="docs">' + docRow(n, o.k, o.it, o.d, o.i, counts, !canUpload(n)) + '</ul></div>';
+  });
+  return h + (out.length > 60 ? '<div class="empty">بيظهر أول ٦٠ نتيجة — اكتب كلمة أدق.</div>' : '') + '</div>';
+}
+function render() {
+  var p = ST.profile || sess();
+  var who = $('who');
+  if (p) {
+    who.innerHTML = '<span class="pill gold">' + esc(p.name || p.username) + '</span><span class="pill">' + esc(roleName(p)) + '</span><button class="linkbtn" id="out">خروج</button>';
+    var o = $('out'); if (o) o.addEventListener('click', logout);
+  } else { who.innerHTML = ''; }
+  var app = $('app');
+  if (!p) { app.innerHTML = loginScreen(); bindLogin(); return; }
+  if (!ST.off) { app.innerHTML = '<div class="empty">بيجيب المحتوى الرسمي…</div>'; return; }
+  var counts = countsByItem();
+  var h = '<div class="hint"><span style="font-size:18px">👉</span><div><b>دوس على أي شاهد</b> (أي وثيقة مطلوبة تحت المؤشر) وهيتفتح لك رفع ملفات باسم الشاهد وتفاصيله. الملفات توصل لمسئول الجودة على المنصة زي ما هي.</div></div>';
+  h += '<div class="tools"><div class="search"><input id="q" placeholder="دوّر بكود أو كلمة (مثال: 2-1-4 أو محاضر اجتماعات)" value="' + esc(ST.q) + '"></div>'
+    + '<button class="chipf" data-std="0">كل المعايير</button>';
+  for (var i = 1; i <= 7; i++) {
+    if (!canSee(i)) continue;
+    h += '<button class="chipf' + (+ST.openStd === i ? ' on' : '') + '" data-std="' + i + '">المعيار ' + ar(i) + '</button>';
+  }
+  h += '</div>';
+  h += searchBlock(counts);
+  for (var n = 1; n <= 7; n++) h += stdSection(n, counts);
+  app.innerHTML = h;
+  var qi = $('q');
+  if (qi) {
+    var tm = null;
+    qi.addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { ST.q = qi.value; render(); var e = $('q'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 350); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.chipf'), function (b) {
+    b.addEventListener('click', function () { ST.openStd = +b.dataset.std; render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.std'), function (d) {
+    var body = d.querySelector('.stdbody');
+    if (d.open && body && body.dataset.filled !== '1' && !d.dataset.locked) { body.innerHTML = stdBody(+d.dataset.n, counts); body.dataset.filled = '1'; }
+    d.addEventListener('toggle', function () {
+      if (d.open && body && body.dataset.filled !== '1' && !d.dataset.locked) { body.innerHTML = stdBody(+d.dataset.n, counts); body.dataset.filled = '1'; }
+    });
+  });
+  bindDocRows(counts);
+}
+function bindDocRows(counts) {
+  Array.prototype.forEach.call(document.querySelectorAll('.doc'), function (b) {
+    if (b.dataset.bound === '1') return;
+    b.dataset.bound = '1';
+    b.addEventListener('click', function () {
+      if (b.dataset.ro === '1') { toast('حساب التحميل مش بيرفع شواهد'); return; }
+      openSheet(+b.dataset.std, b.dataset.ind, b.dataset.item, +b.dataset.di);
+    });
+  });
+}
+
+/* ============ لوحة الرفع ============ */
+function findItem(indCode, itemCode) {
+  var ind = (ST.off.ind || {})[indCode];
+  if (!ind) return null;
+  var it = (ind.items || []).filter(function (x) { return x.code === itemCode; })[0];
+  return it ? { ind: ind, item: it } : null;
+}
+function openSheet(std, indCode, itemCode, di) {
+  var f = findItem(indCode, itemCode);
+  if (!f) { toast('مش لاقي الشاهد ده في المحتوى الرسمي'); return; }
+  ST.cur = { std: std, indCode: indCode, item: f.item, ind: f.ind, di: di, doc: (f.item.docs || [])[di] || '' };
+  ST.files = [];
+  drawSheet();
+  $('sheet').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() {
+  $('sheet').hidden = true; $('sheet').innerHTML = '';
+  document.body.style.overflow = ''; ST.cur = null; ST.files = [];
+}
+function drawSheet(state) {
+  var c = ST.cur; if (!c) return;
+  var h = '<div class="box">'
+    + '<div class="hd"><div style="flex:1;min-width:0">'
+    + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px">'
+    + '<span class="code sm"><b>' + codeAr(c.item.code) + '</b><i>المرجع ' + codeAr(revCode(c.item.code)) + '</i></span>'
+    + '<span class="pill" style="background:#eef4ff;color:#0b3d91">المعيار ' + ar(c.std) + '</span></div>'
+    + '<h2>رفع شواهد: ' + esc(c.doc) + '</h2></div>'
+    + '<button class="x" id="sx" aria-label="قفل">×</button></div>'
+    + '<div class="bd">';
+  if (state && state.done) {
+    h += '<div class="done"><b>تم الرفع ✓</b><div style="margin-top:4px">' + esc(state.done) + '</div></div>';
+  }
+  if (state && state.err) h += '<div class="err">' + esc(state.err) + '</div>';
+  h += '<dl class="kv">'
+    + '<dt>المعيار</dt><dd>' + ar(c.std) + ' — ' + esc(stdName(c.std)) + '</dd>'
+    + '<dt>المؤشر</dt><dd>' + codeAr(c.indCode) + ' — ' + esc(c.ind.t || '') + '</dd>'
+    + '<dt>البند الرسمي</dt><dd>' + esc(c.item.desc || '') + (c.item.pg ? ' <span style="color:#5b6474;font-size:12px">(صفحة ' + ar(c.item.pg) + ')</span>' : '') + '</dd>'
+    + '</dl>'
+    + '<div class="req"><b>الوثيقة المطلوبة (الشاهد):</b><div style="margin-top:3px">' + esc(c.doc) + '</div></div>'
+    + '<div class="drop"><b>اختار صور الشاهد أو ملف PDF</b><small>صورة أو PDF · تقدر تختار أكتر من ملف مرة واحدة</small>'
+    + '<div style="margin-top:10px"><label class="btn btn-gold" for="fi" style="cursor:pointer">اختار الملفات</label></div>'
+    + '<input id="fi" type="file" accept="image/*,application/pdf" multiple></div>'
+    + '<ul class="flist" id="fl"></ul>'
+    + '<textarea class="note" id="note" placeholder="ملاحظة للمراجعة (اختياري): إيه الشاهد، اتعمل إمتى، ومين شارك فيه…"></textarea>'
+    + '<div class="act"><button class="btn btn-gold" id="send">إرسال للمراجعة</button><button class="btn" id="cancel">قفل</button><span class="st" id="sst"></span></div>'
+    + '<div style="height:8px"></div>'
+    + '</div></div>';
+  $('sheet').innerHTML = h;
+  $('sx').addEventListener('click', closeSheet);
+  $('cancel').addEventListener('click', closeSheet);
+  $('fi').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+  $('send').addEventListener('click', function () { submitUpload(); });
+  drawFiles();
+}
+function addFiles(list) {
+  var arr = Array.prototype.slice.call(list || []);
+  arr.forEach(function (f) {
+    var okType = /^image\//.test(f.type) || f.type === 'application/pdf' || /\.(jpe?g|png|webp|heic|heif|pdf)$/i.test(f.name || '');
+    if (!okType) { toast('«' + f.name + '» مش صورة ولا PDF'); return; }
+    ST.files.push(f);
+  });
+  drawFiles();
+}
+function drawFiles() {
+  var ul = $('fl'); if (!ul) return;
+  ul.innerHTML = ST.files.map(function (f, i) {
+    var thumb = /^image\//.test(f.type) ? '<img alt="" src="' + URL.createObjectURL(f) + '">' : '<span style="width:34px;height:34px;border-radius:7px;background:#fbe9e6;color:#bf3b2c;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700">PDF</span>';
+    return '<li>' + thumb + '<span class="nm">' + esc(f.name) + ' · ' + ar(Math.max(1, Math.round(f.size / 1024))) + ' ك.ب</span><button type="button" class="rm" data-i="' + i + '">مسح</button></li>';
+  }).join('');
+  Array.prototype.forEach.call(ul.querySelectorAll('.rm'), function (b) {
+    b.addEventListener('click', function () { ST.files.splice(+b.dataset.i, 1); drawFiles(); });
+  });
+}
+
+/* ============ الرفع ============ */
+function loadImg(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { res(img); };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('الصورة دي مش مقروءة في المتصفح (' + file.name + ') — حوّلها JPG وجرّب تاني')); };
+    img.src = url;
+  });
+}
+async function prep(file) {
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '')) {
+    return { blob: file, kind: 'pdf', name: file.name || 'file.pdf', type: 'application/pdf' };
+  }
+  var img = await loadImg(file);
+  var w = img.naturalWidth || img.width, hh = img.naturalHeight || img.height;
+  var m = Math.max(w, hh);
+  if (m > PHOTO_MAX) { var s = PHOTO_MAX / m; w = Math.round(w * s); hh = Math.round(hh * s); }
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+  cv.getContext('2d').drawImage(img, 0, 0, w, hh);
+  var blob = await new Promise(function (res) { cv.toBlob(function (b) { res(b); }, 'image/jpeg', PHOTO_Q); });
+  if (!blob) throw new Error('تعذّر تجهيز الصورة ' + file.name);
+  var base = String(file.name || 'image').replace(/\.[^.]+$/, '');
+  return { blob: blob, kind: 'img', name: base + '.jpg', type: 'image/jpeg' };
+}
+async function sbHeaders(extra) {
+  var t = await token();
+  if (!t) throw new Error('انتهت الجلسة — ادخل تاني');
+  return Object.assign({ apikey: SB.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, extra || {});
+}
+async function submitUpload() {
+  if (ST.busy) return;
+  var c = ST.cur; if (!c) return;
+  if (!ST.files.length) { toast('اختار صورة أو PDF الأول'); return; }
+  var send = $('send'), st = $('sst');
+  ST.busy = true; send.disabled = true; st.textContent = 'بيجهّز الملفات…';
+  try {
+    var prepared = [];
+    for (var i = 0; i < ST.files.length; i++) { st.textContent = 'بيجهّز الملف ' + ar(i + 1) + ' من ' + ar(ST.files.length) + '…'; prepared.push(await prep(ST.files[i])); }
+    var p = ST.profile || {};
+    var author = (p.name || '').trim() || p.username || '';
+    var witness = c.item.code + ' | ' + c.doc;
+    var note = (($('note') || {}).value || '').trim();
+    st.textContent = 'بيسجل الشاهد…';
+    var subRes = await fetch(SB.url + '/rest/v1/qf_submissions', {
+      method: 'POST',
+      headers: await sbHeaders({ Prefer: 'return=representation' }),
+      body: JSON.stringify({ standard: +c.std, code: c.indCode, witness: witness, author: author, note: note, status: 'wait' })
+    });
+    if (subRes.status === 401 || subRes.status === 403) throw new Error('الحساب ده مش مسموح له يرفع على المعيار ده');
+    if (!subRes.ok) throw new Error('تعذّر تسجيل الشاهد (' + subRes.status + ')');
+    var rows = await subRes.json();
+    var subId = rows[0] && rows[0].id;
+    if (!subId) throw new Error('تعذّر تسجيل الشاهد');
+    var tok = await token();
+    var folder = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '-' + Math.random().toString(16).slice(2));
+    var uploaded = [];
+    for (var k = 0; k < prepared.length; k++) {
+      st.textContent = 'بيرفع الملف ' + ar(k + 1) + ' من ' + ar(prepared.length) + '…';
+      var f = prepared[k];
+      var safe = String(f.name).replace(/[^\w.-]+/g, '_');
+      var path = folder + '/' + Date.now() + '-' + (k + 1) + '-' + safe;
+      var up = await fetch(SB.url + '/storage/v1/object/qf-evidence/' + path.split('/').map(encodeURIComponent).join('/'), {
+        method: 'POST',
+        headers: { apikey: SB.key, Authorization: 'Bearer ' + tok, 'Content-Type': f.type },
+        body: f.blob
+      });
+      if (!up.ok) throw new Error('تعذّر رفع الملف ' + ar(k + 1) + ' (' + up.status + ') — جرّب تاني');
+      uploaded.push({ kind: f.kind, name: f.name, storage_path: path });
+    }
+    st.textContent = 'بيربط المرفقات…';
+    var ra = await fetch(SB.url + '/rest/v1/qf_attachments', {
+      method: 'POST',
+      headers: await sbHeaders({ Prefer: 'return=minimal' }),
+      body: JSON.stringify(uploaded.map(function (u) { return { submission_id: subId, kind: u.kind, name: u.name, storage_path: u.storage_path }; }))
+    });
+    if (!ra.ok) throw new Error('الشاهد اتسجل بس المرفقات مش اتسجلت — كلّم المدير');
+    ST.files = [];
+    ST.subs = await loadSubs();
+    ST.busy = false;
+    drawSheet({ done: 'الشاهد «' + c.doc + '» اتسجل ومعاه ' + ar(uploaded.length) + ' ملف — بانتظار مراجعة مسئول الجودة.' });
+    render();
+    toast('تم رفع الشاهد ✓');
+  } catch (e) {
+    ST.busy = false;
+    var msg = (e && e.message) || 'تعذّر الرفع';
+    var s2 = $('sst'); if (s2) s2.textContent = '';
+    var sb = $('send'); if (sb) sb.disabled = false;
+    if ($('sheet') && !$('sheet').hidden) drawSheet({ err: msg }); else toast(msg);
+  }
+}
+
+/* ============ بدء ============ */
+async function boot() {
+  ST.profile = ST.profile || sess();
+  if (!ST.profile) { render(); return; }
+  if (ST.profile.must_change_password) {
+    $('app').innerHTML = '<div class="card"><h2 style="font-size:18px">لازم تغيّر كلمة السر الأول</h2><p style="color:#5b6474;font-size:13.5px">افتح المنصة الأساسية وكمّل شاشة تغيير كلمة السر، وبعدها ارجع هنا.</p><a class="btn btn-gold" href="/index.html#/pass">افتح المنصة الأساسية</a></div>';
+    return;
+  }
+  try {
+    if (!ST.off) ST.off = await loadOff();
+    ST.subs = await loadSubs();
+  } catch (e) {
+    $('app').innerHTML = '<div class="card"><div class="err">' + esc((e && e.message) || 'تعذّر تحميل المحتوى') + '</div></div>';
+    return;
+  }
+  var p = ST.profile;
+  if (p.role === 'std' && p.std) ST.openStd = +p.std;
+  render();
+}
+window.addEventListener('hashchange', function () { /* مفيش مسارات داخلية */ });
+boot();
+</script>
+</body>
+</html>
