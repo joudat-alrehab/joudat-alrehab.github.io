@@ -3682,14 +3682,14 @@ async function qfBandImage(blob, r) {
       const fs1 = Math.max(18, Math.round(W * 0.026)), fs2 = Math.max(11, Math.round(W * 0.014));
       const barH = fs1 + fs2 * 2 + pad * 2;
       cx2.fillStyle = 'rgba(6,26,67,0.82)';
-      const bx = W - Math.round(W * 0.36) - pad, bw = Math.round(W * 0.36);
+      const bx = W - Math.round(W * 0.42) - pad, bw = Math.round(W * 0.42);
       cx2.fillRect(bx, pad, bw, barH);
       cx2.strokeStyle = 'rgba(255,255,255,0.55)'; cx2.lineWidth = 2;
       cx2.strokeRect(bx, pad, bw, barH);
       cx2.fillStyle = '#ffffff'; cx2.textAlign = 'center';
       cx2.font = 'bold ' + fs1 + 'px Tajawal, system-ui, sans-serif';
       cx2.direction = 'ltr';
-      cx2.fillText(qfDigIso(m.codeFull), bx + bw / 2, pad + fs1 + 4);
+      cx2.fillText('الكود ' + qfDigIso(m.codeFull), bx + bw / 2, pad + fs1 + 4);
       cx2.direction = 'rtl';
       cx2.font = fs2 + 'px Tajawal, system-ui, sans-serif';
       cx2.fillText('المرجع الرسمي ' + qfDigIso(m.codeRef), bx + bw / 2, pad + fs1 + fs2 + 8);
