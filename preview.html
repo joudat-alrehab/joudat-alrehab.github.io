@@ -414,7 +414,10 @@ textarea:focus{outline:none;border-color:var(--gold-2);box-shadow:0 0 0 3px rgba
 .ocode{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:3px 9px;border-radius:10px;
   background:#0b3d91;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
 .ocode b{font-size:15px;font-weight:800;letter-spacing:.5px}
-.ocode i{font-style:normal;font-size:9.5px;opacity:.85}
+.ocode i{font-style:normal;font-size:9.5px;opacity:.85;white-space:nowrap}
+.ocode b{white-space:nowrap}
+.crit-code{min-width:64px;display:flex;align-items:center;justify-content:center}
+.crit-code .ocode{padding:4px 8px}
 .ocode.sm b{font-size:13px}
 .ocode.ghost{background:#eef4ff;color:#0b3d91;border:1px solid #c9d9f5}
 .ocode.ghost i{opacity:.75}
@@ -2038,8 +2041,9 @@ function qfCodeBadge(r, cls) {
   const k = qfCodeOf(r);
   return '<span class="ocode ' + (cls || '') + '" dir="rtl"><b>' + qfDig(k.full) + '</b><i>المرجع الرسمي ' + qfDig(k.ref) + '</i></span>';
 }
-function qfCritCodeBadge(code) {
+function qfCritCodeBadge(code, compact) {
   const three = String(code || '');
+  if (compact) return '<span class="ocode sm" dir="rtl"><b>' + qfDig(three) + '</b></span>';
   return '<span class="ocode" dir="rtl"><b>' + qfDig(three) + '</b><i>المرجع الرسمي ' + qfDig(qfRev(three)) + '</i></span>';
 }
 function qfItemCodeBadge(itemCode) {
@@ -2881,7 +2885,7 @@ function screenPortal(n) {
     const mine = qfOfCode(code);
     const badge = mine.length ? `<span class="chip ok">✓ ${ar(mine.length)} شاهد</span>` : `<span class="chip warn">لسه مفيش شاهد</span>`;
     return `<button class="crit" onclick="go('p/${st.n}/c/${code}')">
-      <div class="crit-code">${qfCritCodeBadge(code)}</div>
+      <div class="crit-code">${qfCritCodeBadge(code, true)}</div>
       <div class="crit-main">
         <div class="crit-name">${esc(c.name)}</div>
         <div class="crit-owner">${ic('i-user')}<span>${esc(c.owner)}</span></div>
