@@ -250,14 +250,19 @@ function stdName(n) {
   var s = ((ST.off && ST.off.standards) || []).filter(function (x) { return +x.n === +n; })[0];
   return s ? s.name : ('المعيار ' + n);
 }
-function countsByItem() {
-  var m = {};
+function keyOf(itemCode, doc) { return String(itemCode) + '|' + String(doc == null ? '' : doc).trim(); }
+function docOfRow(row) { return String((row && row.witness) || '').replace(/^\s*\d+-\d+-\d+\s*\|\s*/, '').trim(); }
+function countsMap() {
+  var byKey = {}, byItem = {};
   (ST.subs || []).forEach(function (r) {
     var it = itemOfRow(r); if (!it) return;
-    var e = m[it] || (m[it] = { n: 0, ok: 0, wait: 0, back: 0 });
+    var k = keyOf(it, docOfRow(r));
+    var e = byKey[k] || (byKey[k] = { n: 0, ok: 0, wait: 0, back: 0 });
     e.n++; if (r.status === 'ok') e.ok++; else if (r.status === 'back') e.back++; else e.wait++;
+    var t = byItem[it] || (byItem[it] = { n: 0, ok: 0, wait: 0, back: 0 });
+    t.n++; if (r.status === 'ok') t.ok++; else if (r.status === 'back') t.back++; else t.wait++;
   });
-  return m;
+  return { byKey: byKey, byItem: byItem };
 }
 function canSee(n) {
   var p = ST.profile || {};
@@ -308,7 +313,7 @@ function bindLogin() {
   ['u', 'p'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); }); });
 }
 function docRow(std, indCode, item, docText, di, counts, ro) {
-  var c = counts[item.code] || null;
+  var c = (counts.byKey || {})[keyOf(item.code, docText)] || null;
   var chip = c ? '<span class="cnt">' + ar(c.n) + ' مرفوع</span>' : '<span>لسه مرفوع</span>';
   return '<li><button type="button" class="doc" data-ro="' + (ro ? 1 : 0) + '" data-item="' + esc(item.code) + '" data-di="' + di + '" data-std="' + std + '" data-ind="' + esc(indCode) + '">'
     + '<span class="dtx">' + esc(docText) + '</span>'
@@ -316,9 +321,11 @@ function docRow(std, indCode, item, docText, di, counts, ro) {
     + '<span class="go">ارفع شواهد</span></button></li>';
 }
 function itemBlock(std, indCode, indTitle, item, counts, ro) {
+  var t = (counts.byItem || {})[item.code] || null;
   var h = '<div class="item">'
     + '<div class="ih"><span class="code sm"><b>' + codeAr(item.code) + '</b><i>المرجع ' + codeAr(revCode(item.code)) + '</i></span>'
     + '<div class="dt">' + esc(item.desc || '')
+    + (t ? '<div class="pg" style="color:#1f7a52">على البند ده: ' + ar(t.n) + ' شاهد مرفوع (' + ar(t.ok) + ' معتمد · ' + ar(t.wait) + ' بانتظار المراجعة)</div>' : '')
     + (item.pg ? '<div class="pg">صفحة ' + ar(item.pg) + ' في ملف أدوات جمع البيانات</div>' : '')
     + '</div></div>'
     + '<ul class="docs">';
@@ -352,7 +359,7 @@ function stdSection(n, counts) {
   Object.keys(inds).forEach(function (k) {
     if (stdOfItem(k) !== +n) return;
     indsN++; var arr = inds[k].items || []; items += arr.length;
-    arr.forEach(function (it) { if (counts[it.code]) mine++; });
+    arr.forEach(function (it) { if ((counts.byItem || {})[it.code]) mine++; });
   });
   var open = (+ST.profile.std === +n) || ST.profile.role === 'admin' || ST.profile.role === 'qo' || ST.profile.role === 'dl';
   var locked = !canSee(n);
@@ -398,7 +405,7 @@ function render() {
   var app = $('app');
   if (!p) { app.innerHTML = loginScreen(); bindLogin(); return; }
   if (!ST.off) { app.innerHTML = '<div class="empty">بيجيب المحتوى الرسمي…</div>'; return; }
-  var counts = countsByItem();
+  var counts = countsMap();
   var h = '<div class="hint"><span style="font-size:18px">👉</span><div><b>دوس على أي شاهد</b> (أي وثيقة مطلوبة تحت المؤشر) وهيتفتح لك رفع ملفات باسم الشاهد وتفاصيله. الملفات توصل لمسئول الجودة على المنصة زي ما هي.</div></div>';
   h += '<div class="tools"><div class="search"><input id="q" placeholder="دوّر بكود أو كلمة (مثال: 2-1-4 أو محاضر اجتماعات)" value="' + esc(ST.q) + '"></div>'
     + '<button class="chipf" data-std="0">كل المعايير</button>';
