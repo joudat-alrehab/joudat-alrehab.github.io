@@ -1987,6 +1987,8 @@ function qfOffInd(code) { return (QF_OFF && QF_OFF.ind && QF_OFF.ind[code]) || n
 function qfOffItems(code) { const i = qfOffInd(code); return (i && i.items) || []; }
 function qfOffTitle(code) { const i = qfOffInd(code); return i ? i.t : ''; }
 function qfDig(s) { return String(s).split('-').map(function (x) { return ar(parseInt(x, 10) || 0); }).join('-'); }
+function qfIso(s) { return '\u2066' + String(s == null ? '' : s) + '\u2069'; }
+function qfDigIso(s) { return qfIso(qfDig(s)); }
 function qfRev(code) { return String(code).split('-').reverse().join('-'); }
 function qfSubParsed(r) {
   const w = String((r && r.witness) || '');
@@ -2038,20 +2040,20 @@ function qfCodeOf(r) {
 }
 function qfCodeLine(r) {
   const k = qfCodeOf(r);
-  return 'الكود ' + qfDig(k.full) + ' · المرجع الرسمي ' + qfDig(k.ref);
+  return 'الكود ' + qfDigIso(k.full) + ' · المرجع الرسمي ' + qfDigIso(k.ref);
 }
 function qfCodeBadge(r, cls) {
   const k = qfCodeOf(r);
-  return '<span class="ocode ' + (cls || '') + '" dir="rtl"><b>' + qfDig(k.full) + '</b><i>المرجع الرسمي ' + qfDig(k.ref) + '</i></span>';
+  return '<span class="ocode ' + (cls || '') + '" dir="rtl"><b>' + qfDigIso(k.full) + '</b><i>المرجع الرسمي ' + qfDigIso(k.ref) + '</i></span>';
 }
 function qfCritCodeBadge(code, compact) {
   const three = String(code || '');
-  if (compact) return '<span class="ocode sm" dir="rtl"><b>' + qfDig(three) + '</b></span>';
-  return '<span class="ocode" dir="rtl"><b>' + qfDig(three) + '</b><i>المرجع الرسمي ' + qfDig(qfRev(three)) + '</i></span>';
+  if (compact) return '<span class="ocode sm" dir="rtl"><b>' + qfDigIso(three) + '</b></span>';
+  return '<span class="ocode" dir="rtl"><b>' + qfDigIso(three) + '</b><i>المرجع الرسمي ' + qfDigIso(qfRev(three)) + '</i></span>';
 }
 function qfItemCodeBadge(itemCode) {
   const three = String(itemCode || '');
-  return '<span class="ocode sm" dir="rtl"><b>' + qfDig(three) + '</b><i>المرجع الرسمي ' + qfDig(qfRev(three)) + '</i></span>';
+  return '<span class="ocode sm" dir="rtl"><b>' + qfDigIso(three) + '</b><i>المرجع الرسمي ' + qfDigIso(qfRev(three)) + '</i></span>';
 }
 /* ربط الأمثلة القديمة بالوثائق الرسمية عن طريق تقاطع الكلمات */
 function qfWords(t) {
@@ -3684,9 +3686,9 @@ async function qfBandImage(blob, r) {
       cx2.strokeRect(bx, pad, bw, barH);
       cx2.fillStyle = '#ffffff'; cx2.textAlign = 'center';
       cx2.font = 'bold ' + fs1 + 'px Tajawal, system-ui, sans-serif';
-      cx2.fillText(qfDig(m.codeFull), bx + bw / 2, pad + fs1 + 4);
+      cx2.fillText(qfDigIso(m.codeFull), bx + bw / 2, pad + fs1 + 4);
       cx2.font = fs2 + 'px Tajawal, system-ui, sans-serif';
-      cx2.fillText('المرجع الرسمي ' + qfDig(m.codeRef), bx + bw / 2, pad + fs1 + fs2 + 8);
+      cx2.fillText('المرجع الرسمي ' + qfDigIso(m.codeRef), bx + bw / 2, pad + fs1 + fs2 + 8);
       const nm = qfCut(m.codeName || m.witness, 38);
       if (nm) { cx2.font = fs2 + 'px Tajawal, system-ui, sans-serif'; cx2.fillText(nm, bx + bw / 2, pad + fs1 + fs2 * 2 + 12); }
       /* شريط اسم المدرسة أسفل الصورة */
@@ -4028,7 +4030,7 @@ function qfViewList(photos, idx, label, z, row) {
     const inner = qfAttKind(a) === 'pdf' ? `<iframe src="${src}" title="PDF"></iframe>` : `<img src="${src}" alt="">`;
     const _k = row ? qfCodeOf(row) : null;
     ov.innerHTML = inner
-      + (_k ? `<div class="lb-code" dir="rtl">${qfDig(_k.full)}<span>المرجع الرسمي ${qfDig(_k.ref)}${(_k.name || label) ? ' · ' + esc(qfCut(_k.name || label, 60)) : ''}</span></div><div class="lb-school" dir="rtl">${esc(QFS('school', 'مدرسة الرحاب الثانوية المشتركة ببرشوم'))}</div>` : '')
+      + (_k ? `<div class="lb-code" dir="rtl">${qfDigIso(_k.full)}<span>المرجع الرسمي ${qfDigIso(_k.ref)}${(_k.name || label) ? ' · ' + esc(qfCut(_k.name || label, 60)) : ''}</span></div><div class="lb-school" dir="rtl">${esc(QFS('school', 'مدرسة الرحاب الثانوية المشتركة ببرشوم'))}</div>` : '')
       + `<div class="lb-count">${esc(label || '')}${label ? ' · ' : ''}${ar(cur + 1)} من ${ar(photos.length)}</div>`
       + (photos.length > 1 ? `<button type="button" class="lb-prev" aria-label="اللي قبله">‹</button><button type="button" class="lb-next" aria-label="اللي بعده">›</button>` : '')
       + `<button type="button" class="lb-pr">طباعة</button><button type="button" class="lb-dl">تنزيل</button><button type="button" class="close">×</button>`;
