@@ -1987,6 +1987,7 @@ function qfOffInd(code) { return (QF_OFF && QF_OFF.ind && QF_OFF.ind[code]) || n
 function qfOffItems(code) { const i = qfOffInd(code); return (i && i.items) || []; }
 function qfOffTitle(code) { const i = qfOffInd(code); return i ? i.t : ''; }
 function qfDig(s) { return String(s).split('-').map(function (x) { return ar(parseInt(x, 10) || 0); }).join('-'); }
+function qfVis(code) { return String(code == null ? '' : code).split('-').reverse().join('-'); }
 function qfIso(s) { return '\u2066' + String(s == null ? '' : s) + '\u2069'; }
 function qfDigIso(s) { return qfIso(qfDig(s)); }
 function qfRev(code) { return String(code).split('-').reverse().join('-'); }
@@ -3688,7 +3689,7 @@ async function qfBandImage(blob, r) {
       cx2.fillStyle = '#ffffff'; cx2.textAlign = 'center';
       cx2.font = 'bold ' + fs1 + 'px Tajawal, system-ui, sans-serif';
       cx2.direction = 'ltr';
-      cx2.fillText(qfDigIso(m.codeFull), bx + bw / 2, pad + fs1 + 4);
+      cx2.fillText(qfDigIso(qfVis(m.codeFull)), bx + bw / 2, pad + fs1 + 4);
       cx2.direction = 'rtl';
       cx2.font = fs2 + 'px Tajawal, system-ui, sans-serif';
       cx2.fillText('المرجع الرسمي ' + qfDigIso(m.codeRef), bx + bw / 2, pad + fs1 + fs2 + 8);
