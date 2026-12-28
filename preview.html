@@ -519,6 +519,7 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 button.chip{font-family:inherit;cursor:pointer}
 
 .acc-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.src-note{font-size:12px;color:var(--muted);line-height:1.65;margin:0 18px 10px;padding:7px 10px;border:1px dashed var(--line);border-radius:12px;background:#fbfaf6}
 .std-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 6px}
 .std-card{border-radius:18px;padding:13px 14px;color:#fff;box-shadow:0 6px 16px rgba(6,26,67,.16);display:flex;flex-direction:column;min-height:112px}
 .std-card .big{font-size:31px;font-weight:800;line-height:1;letter-spacing:-.5px;direction:ltr;text-align:left}
@@ -1974,7 +1975,7 @@ async function qfLoadSite() {
 function QFS(k, d) { const v = (QF_SITE || {})[k]; return (v === undefined || v === null || v === '') ? d : v; }
 
 /* ---------------- الأكواد الرسمية + المحتوى الرسمي (من ملف الوزارة) ---------------- */
-const QF_BUILD = '141';
+const QF_BUILD = '142';
 let QF_OFF = null;
 let QF_OFF_P = null;
 function qfLoadOfficial() {
@@ -2865,6 +2866,7 @@ function screenLanding() {
   }).join('');
   return `${appbar({ title: 'جودة الرحاب', sub: 'مدرسة الرحاب الثانوية المشتركة ببرشوم · إدارة قها التعليمية', badge: 'بيانات تجريبية' })}
   <div class="pad" style="padding-top:8px">
+    <p class="src-note">النص منقول من ملف الوزارة الرسمي (أدوات جمع البيانات ٢٠٢٦-٢٠٢٧) مع تصحيح إملائي.</p>
     <div class="block">
       <h3>${ic('i-doc')} بوابات المسؤولين</h3>
       <p class="small">كل معيار له لينك خاص بيه. المسؤول يفتحه من موبايله من غير حساب ولا تسجيل، يشوف محكات معياره هو بس، ويرفع الشواهد.</p>
@@ -2897,7 +2899,7 @@ function screenPortal(n) {
         <div class="crit-name">${esc(c.name)}</div>
         <div class="crit-owner">${ic('i-user')}<span>${esc(c.owner)}</span></div>
       </div>
-      <div class="crit-side">${badge}</div>
+      <div class="crit-side">${badge}<span class="chip gold" style="margin-top:6px">ارفع شاهد</span></div>
       ${ic('i-chev', 'ic ic-chev')}
     </button>`;
   }).join('');
@@ -2910,6 +2912,7 @@ function screenPortal(n) {
   <div class="pad" style="padding-top:8px">
     ${modeNote}
     ${qfRevEntry(st.n)}
+    <p class="src-note">النص منقول من ملف الوزارة الرسمي (أدوات جمع البيانات ٢٠٢٦-٢٠٢٧) مع تصحيح إملائي.</p>
     <div class="prog-card">
       <div class="prog-top"><span class="t">محكات المعيار</span><span class="v" dir="ltr">${ar(st.count)}</span></div>
       <div class="ind-bar" style="height:9px;margin:9px 0 6px"><i style="width:${pgPct}%"></i></div>

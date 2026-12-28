@@ -409,6 +409,30 @@ textarea:focus{outline:none;border-color:var(--gold-2);box-shadow:0 0 0 3px rgba
 .spacer{flex:1}
 
 /* ---------- compact criterion extras ---------- */
+
+/* أكواد المعايير والمؤشرات */
+.ocode{display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:3px 9px;border-radius:10px;
+  background:#0b3d91;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
+.ocode b{font-size:15px;font-weight:800;letter-spacing:.5px}
+.ocode i{font-style:normal;font-size:9.5px;opacity:.85;white-space:nowrap}
+.ocode b{white-space:nowrap}
+.crit-code{min-width:64px;display:flex;align-items:center;justify-content:center}
+.crit-code .ocode{padding:4px 8px}
+.ocode.sm b{font-size:13px}
+.ocode.ghost{background:#eef4ff;color:#0b3d91;border:1px solid #c9d9f5}
+.ocode.ghost i{opacity:.75}
+.ocode-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.lb-code{position:absolute;top:14px;right:14px;z-index:5;display:flex;flex-direction:column;gap:4px;
+  background:rgba(6,26,67,.82);color:#fff;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.35);
+  font-size:15px;font-weight:800;text-align:center;max-width:70%}
+.lb-code span{font-size:11px;font-weight:600;opacity:.9}
+.lb-school{position:absolute;bottom:12px;right:14px;z-index:5;background:rgba(6,26,67,.72);color:#fff;
+  padding:5px 12px;border-radius:10px;font-size:11px;border:1px solid rgba(255,255,255,.25)}
+.doc-item{border:1px solid #dbe5f5;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.doc-item .dh{display:flex;gap:8px;align-items:flex-start}
+.doc-item .dt{flex:1;min-width:0;font-size:14px;line-height:1.6}
+.doc-sub{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e8f0;font-size:12.5px;color:#475569}
+.doc-sub b{color:#0b3d91}
 .ev-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .evc{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;background:#f8f5ec;border:1px solid #efe7d4;border-radius:10px;padding:5px 8px;line-height:1.45;max-width:100%;color:#2a3348}
 .evc .ic{width:11px;height:11px;color:var(--gold);flex:0 0 auto}
@@ -495,6 +519,7 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 button.chip{font-family:inherit;cursor:pointer}
 
 .acc-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.src-note{font-size:12px;color:var(--muted);line-height:1.65;margin:0 18px 10px;padding:7px 10px;border:1px dashed var(--line);border-radius:12px;background:#fbfaf6}
 .std-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 6px}
 .std-card{border-radius:18px;padding:13px 14px;color:#fff;box-shadow:0 6px 16px rgba(6,26,67,.16);display:flex;flex-direction:column;min-height:112px}
 .std-card .big{font-size:31px;font-weight:800;line-height:1;letter-spacing:-.5px;direction:ltr;text-align:left}
@@ -545,6 +570,7 @@ button.chip{font-family:inherit;cursor:pointer}
 
 .dl-btn{margin-top:8px}
 .lb-dl{position:absolute;top:14px;left:14px;background:#f2c14e;color:#061a43;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-family:inherit}
+.lb-pr{position:absolute;top:14px;left:14px;background:#f2c14e;color:#061a43;border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-family:inherit}
 .att-cap{font-size:11.5px;color:#8b93a1;margin-top:6px;line-height:1.6}
 .lightbox iframe{width:92vw;height:80vh;border:0;border-radius:10px;background:#fff}
 
@@ -1947,6 +1973,112 @@ async function qfLoadSite() {
   return QF_SITE;
 }
 function QFS(k, d) { const v = (QF_SITE || {})[k]; return (v === undefined || v === null || v === '') ? d : v; }
+
+/* ---------------- الأكواد الرسمية + المحتوى الرسمي (من ملف الوزارة) ---------------- */
+const QF_BUILD = '142';
+let QF_OFF = null;
+let QF_OFF_P = null;
+function qfLoadOfficial() {
+  if (QF_OFF_P) return QF_OFF_P;
+  QF_OFF_P = fetch('official.json?v=' + QF_BUILD, { cache: 'default' }).then(function (r) {
+    return r.ok ? r.json() : null;
+  }).then(function (j) { QF_OFF = j; return j; }).catch(function () { return null; });
+  return QF_OFF_P;
+}
+function qfOffInd(code) { return (QF_OFF && QF_OFF.ind && QF_OFF.ind[code]) || null; }
+function qfOffItems(code) { const i = qfOffInd(code); return (i && i.items) || []; }
+function qfOffTitle(code) { const i = qfOffInd(code); return i ? i.t : ''; }
+function qfDig(s) { return String(s).split('-').map(function (x) { return ar(parseInt(x, 10) || 0); }).join('-'); }
+function qfVis(code) { return String(code == null ? '' : code).split('-').reverse().join('-'); }
+function qfIso(s) { return '\u2066' + String(s == null ? '' : s) + '\u2069'; }
+function qfDigIso(s) { return qfIso(qfDig(s)); }
+function qfRev(code) { return String(code).split('-').reverse().join('-'); }
+function qfSubParsed(r) {
+  const w = String((r && r.witness) || '');
+  const m = w.match(/^\s*(\d+-\d+-\d+)\s*\|\s*([\s\S]*)$/);
+  if (m) return { item: m[1], name: m[2].trim() };
+  return { item: '', name: w.trim() };
+}
+function qfItemOf(r) {
+  const p = qfSubParsed(r || {});
+  return p.item || qfGuessItem(r) || '';
+}
+function qfGuessItem(r) {
+  const w = String((r && r.witness) || '');
+  if (!w) return '';
+  const items = qfOffItems(String((r && r.code) || ''));
+  if (!items.length) return '';
+  const ww = qfWords(w);
+  let best = 0, bc = '';
+  items.forEach(function (it) {
+    it.docs.forEach(function (d) {
+      const dw = qfWords(d);
+      let sc = 0;
+      ww.forEach(function (x) { if (dw.indexOf(x) > -1) sc += 1; });
+      if (sc > best) { best = sc; bc = it.code; }
+    });
+  });
+  return best >= 2 ? bc : '';
+}
+function qfSeqOf(r) {
+  const p = qfSubParsed(r);
+  if (!p.item) return 0;
+  const same = (QF_SUBS || []).filter(function (x) { return qfSubParsed(x).item === p.item; })
+    .sort(function (a, b) { return String(a.createdAt || '') < String(b.createdAt || '') ? -1 : 1; });
+  const i = same.findIndex(function (x) { return x.id === r.id; });
+  return i >= 0 ? i + 1 : 1;
+}
+/* الكود اللي بيظهر: المعيار-المؤشر-الشاهد-التسلسل + المرجع الرسمي المطبوع */
+function qfCodeOf(r) {
+  const p = qfSubParsed(r || {});
+  /* الكود بيتحسب من بند رسمي مكتوب صريح في الشاهد فقط — من غير تخمين، عشان مفيش شاهد ياخد كود مش كوده */
+  const hasItem = !!p.item;
+  const base = (hasItem ? qfItemOf(r) : String((r && r.code) || '1-1'));
+  const parts = base.split('-');
+  if (hasItem) { while (parts.length < 3) parts.push('0'); }
+  const three = parts.slice(0, hasItem ? 3 : 2).join('-');
+  const seq = hasItem ? qfSeqOf(r) : 0;
+  const full = seq ? (three + '-' + seq) : three;
+  return { full: full, three: three, ref: qfRev(three), item: p.item, seq: seq, name: p.name };
+}
+function qfCodeLine(r) {
+  const k = qfCodeOf(r);
+  return 'الكود ' + qfDigIso(k.full) + ' · المرجع الرسمي ' + qfDigIso(k.ref);
+}
+function qfCodeBadge(r, cls) {
+  const k = qfCodeOf(r);
+  return '<span class="ocode ' + (cls || '') + '" dir="rtl"><b>' + qfDigIso(k.full) + '</b><i>المرجع الرسمي ' + qfDigIso(k.ref) + '</i></span>';
+}
+function qfCritCodeBadge(code, compact) {
+  const three = String(code || '');
+  if (compact) return '<span class="ocode sm" dir="rtl"><b>' + qfDigIso(three) + '</b></span>';
+  return '<span class="ocode" dir="rtl"><b>' + qfDigIso(three) + '</b><i>المرجع الرسمي ' + qfDigIso(qfRev(three)) + '</i></span>';
+}
+function qfItemCodeBadge(itemCode) {
+  const three = String(itemCode || '');
+  return '<span class="ocode sm" dir="rtl"><b>' + qfDigIso(three) + '</b><i>المرجع الرسمي ' + qfDigIso(qfRev(three)) + '</i></span>';
+}
+/* ربط الأمثلة القديمة بالوثائق الرسمية عن طريق تقاطع الكلمات */
+function qfWords(t) {
+  return String(t || '').replace(/[^\u0621-\u064Aa-zA-Z0-9\s]/g, ' ').split(/\s+/)
+    .filter(function (w) { return w.length > 2; });
+}
+function qfMatchExamples(examples, docs) {
+  const out = docs.map(function (d) { return { doc: d, ex: [] }; });
+  (examples || []).forEach(function (ex) {
+    const ew = qfWords(ex);
+    let best = -1, bi = -1;
+    docs.forEach(function (d, i) {
+      const dw = qfWords(d);
+      let sc = 0;
+      ew.forEach(function (w) { if (dw.indexOf(w) > -1) sc += 1; });
+      if (sc > best) { best = sc; bi = i; }
+    });
+    if (best > 0 && bi > -1) out[bi].ex.push(ex);
+    else out.push({ doc: '', ex: [ex] });
+  });
+  return out;
+}
 const QF_AUTH_CFG = QF_CFG.auth || {};
 const QF_AUTH_DOMAIN = QF_AUTH_CFG.domain || 'alrehab-quality.local';
 const QF_AUTH_KEY = 'qf_auth_v1';
@@ -2568,6 +2700,18 @@ function qfPickWitness(name) {
   const d = QF_DRAFT; d.witness = name;
   toast('الشاهد: ' + name);
 }
+function qfPickDoc(itemCode, di) {
+  const it = qfOffItems((QF_CUR_CODE || '')).find(function (x) { return x.code === itemCode; });
+  const doc = it && it.docs[di] ? it.docs[di] : '';
+  const el = document.getElementById('qf-witness');
+  if (el) {
+    el.value = itemCode + ' | ' + doc;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  QF_DRAFT.witness = itemCode + ' | ' + doc;
+  toast('الشاهد: ' + itemCode + ' — ' + qfCut(doc, 40));
+}
+let QF_CUR_CODE = '';
 function qfWitnessChips(code) {
   const names = qfWitnessNames(code);
   if (!names.length) return '';
@@ -2722,6 +2866,7 @@ function screenLanding() {
   }).join('');
   return `${appbar({ title: 'جودة الرحاب', sub: 'مدرسة الرحاب الثانوية المشتركة ببرشوم · إدارة قها التعليمية', badge: 'بيانات تجريبية' })}
   <div class="pad" style="padding-top:8px">
+    <p class="src-note">النص منقول من ملف الوزارة الرسمي (أدوات جمع البيانات ٢٠٢٦-٢٠٢٧) مع تصحيح إملائي.</p>
     <div class="block">
       <h3>${ic('i-doc')} بوابات المسؤولين</h3>
       <p class="small">كل معيار له لينك خاص بيه. المسؤول يفتحه من موبايله من غير حساب ولا تسجيل، يشوف محكات معياره هو بس، ويرفع الشواهد.</p>
@@ -2749,12 +2894,12 @@ function screenPortal(n) {
     const mine = qfOfCode(code);
     const badge = mine.length ? `<span class="chip ok">✓ ${ar(mine.length)} شاهد</span>` : `<span class="chip warn">لسه مفيش شاهد</span>`;
     return `<button class="crit" onclick="go('p/${st.n}/c/${code}')">
-      <div class="crit-code">${code}</div>
+      <div class="crit-code">${qfCritCodeBadge(code, true)}</div>
       <div class="crit-main">
         <div class="crit-name">${esc(c.name)}</div>
         <div class="crit-owner">${ic('i-user')}<span>${esc(c.owner)}</span></div>
       </div>
-      <div class="crit-side">${badge}</div>
+      <div class="crit-side">${badge}<span class="chip gold" style="margin-top:6px">ارفع شاهد</span></div>
       ${ic('i-chev', 'ic ic-chev')}
     </button>`;
   }).join('');
@@ -2767,6 +2912,7 @@ function screenPortal(n) {
   <div class="pad" style="padding-top:8px">
     ${modeNote}
     ${qfRevEntry(st.n)}
+    <p class="src-note">النص منقول من ملف الوزارة الرسمي (أدوات جمع البيانات ٢٠٢٦-٢٠٢٧) مع تصحيح إملائي.</p>
     <div class="prog-card">
       <div class="prog-top"><span class="t">محكات المعيار</span><span class="v" dir="ltr">${ar(st.count)}</span></div>
       <div class="ind-bar" style="height:9px;margin:9px 0 6px"><i style="width:${pgPct}%"></i></div>
@@ -2789,11 +2935,60 @@ function screenPortal(n) {
   </div>`;
 }
 
+function qfOfficialBlock(c) {
+  const items = qfOffItems(c.code);
+  if (!items.length) {
+    return `<div class="block">
+      <h3>الشواهد اللي تتجهز</h3>
+      <div class="ev-chips">${(c.evidence || []).map(e => `<span class="evc">${ic('i-ok', 'ic')}${esc(e)}</span>`).join('')}</div>
+    </div>`;
+  }
+  return `<div class="block">
+    <h3>${ic('i-doc')} الشواهد المطلوبة <span class="tag-n">${ar(items.length)} بند رسمي</span></h3>
+    <div class="ocode-row">${qfCritCodeBadge(c.code)}<span class="small">الكود الأساسي = المعيار-المؤشر-الشاهد-التسلسل، وتحت الكود المرجع المطبوع في ملف الوزارة</span></div>
+    ${items.map(function (it) {
+      return `<div class="doc-item">
+        <div class="dh">${qfItemCodeBadge(it.code)}<div class="dt">${esc(it.desc)}${it.pg ? '<div class="small" style="opacity:.65;margin-top:2px">صفحة ' + ar(it.pg) + ' في ملف أدوات جمع البيانات</div>' : ''}</div></div>
+        <ul class="ex-list" style="margin-top:8px">${it.docs.map(function (d, di) {
+          return `<li style="align-items:center"><span style="flex:1">${esc(d)}</span>
+            <button type="button" class="chip" style="margin:0;padding:4px 8px" onclick="qfPickDoc('${it.code}',${di})">اختار كشاهد</button></li>`;
+        }).join('')}</ul>
+        ${it.notes && it.notes.length ? `<details class="doc-sub"><summary><b>ملاحظات وقت الزيارة</b></summary><ul>${it.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('')}</ul></details>` : ''}
+        ${it.qs && it.qs.length ? `<details class="doc-sub"><summary><b>أسئلة المقابلة${it.aud ? ' — ' + esc(it.aud) : ''}</b></summary><ol>${it.qs.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('')}</ol></details>` : ''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function qfExamplesBlock(c) {
+  const ex = c.examples || [];
+  const items = qfOffItems(c.code);
+  if (!ex.length) return '';
+  if (!items.length) {
+    return `<div class="block examples"><h3>${ic('i-doc')} أمثلة الشواهد <span class="tag-n">${ar(ex.length)} أمثلة</span></h3>
+      <ul class="ex-list">${ex.map(function (e) { return `<li>${ic('i-doc')}<span>${esc(e)}</span></li>`; }).join('')}</ul></div>`;
+  }
+  const docs = [];
+  items.forEach(function (it) { it.docs.forEach(function (d) { docs.push({ code: it.code, text: d }); }); });
+  const map = qfMatchExamples(ex, docs.map(function (d) { return d.text; }));
+  return `<div class="block examples">
+    <h3>${ic('i-doc')} أمثلة عملية <span class="tag-n">${ar(ex.length)} مثال</span></h3>
+    <p class="small">كل مثال متفرّع تحت الوثيقة الرسمية اللي بيخدمها.</p>
+    ${map.map(function (g) {
+      const d = g.doc ? docs[map.indexOf(g)] : null;
+      if (!g.ex.length) return '';
+      return `<div class="doc-sub" style="border-top:0;margin-top:10px">
+        ${d ? `<div style="margin-bottom:4px">${qfItemCodeBadge(d.code)} <span class="small">${esc(d.text)}</span></div>` : '<div class="small" style="margin-bottom:4px">أمثلة عامة على المحك</div>'}
+        <ul class="ex-list">${g.ex.map(function (e) { return `<li>${ic('i-doc')}<span>${esc(e)}</span></li>`; }).join('')}</ul>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
 function screenSubmit(n, code) {
   const s = qfSession() || {};
   const c = CRIT[code] || CRIT['1-1'];
   const st = STANDARDS[stdOf(code) - 1];
   qfResetDraft(code);
+  QF_CUR_CODE = code;
   const mine = qfOfCode(code).slice().sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   QF_GROUPS = [];
   const gmap = {};
@@ -2819,6 +3014,7 @@ function screenSubmit(n, code) {
       <div class="sub-top"><span class="chip ${stt.cls}"><span class="d"></span>${stt.label}</span>
         <span class="spacer"></span><span class="small">${qfDate(s.createdAt)}</span>
         ${qfIsDl() ? '' : `<button class="del-btn" onclick="qfDelSubAsk('${s.id}')" aria-label="حذف الشاهد" title="حذف الشاهد">${ic('i-trash')}</button>`}</div>
+      <div class="ocode-row">${qfCodeBadge(s)}</div>
       <div class="sub-note">${esc(s.note || 'من غير تفاصيل')}</div>
       <div class="sub-by">${ic('i-user')} أرسله: ${esc(s.author || 'مسؤول المعيار')}</div>
       <div class="sub-single">${thumbs}</div>
@@ -2846,20 +3042,14 @@ function screenSubmit(n, code) {
     </div>${cards}`;
   }).join('') : `<p class="small">لسه مفيش إرسال على المحك ده. ارفع الشاهد الأول.</p>`;
 
-  return `${appbar({ title: `${c.code} · ${c.name}`, sub: `المعيار ${ar(st.n)} · ${st.name}`, back: `p/${st.n}` })}
+  return `${appbar({ title: `${c.name}`, sub: `المعيار ${ar(st.n)} · ${st.name} · الكود ${qfDig(c.code)}`, back: `p/${st.n}` })}
   <div class="pad" style="padding-top:6px">
     <div class="block">
       <h3>المطلوب ببساطة</h3>
       <p>${esc(c.need)}</p>
     </div>
-    <div class="block">
-      <h3>الشواهد اللي تتجهز</h3>
-      <div class="ev-chips">${(c.evidence || []).map(e => `<span class="evc">${ic('i-ok', 'ic')}${esc(e)}</span>`).join('')}</div>
-    </div>
-    <div class="block examples">
-      <h3>${ic('i-doc')} أمثلة الشواهد <span class="tag-n">${ar(c.examples.length)} أمثلة</span></h3>
-      <ul class="ex-list">${c.examples.map(e => `<li>${ic('i-doc')}<span>${esc(e)}</span></li>`).join('')}</ul>
-    </div>
+    ${qfOfficialBlock(c)}
+    ${qfExamplesBlock(c)}
     <div class="block owner-block">
       <div class="starline">${ic('i-star')}<span><b>مؤشر التميز:</b> ${esc(c.star || '')}</span></div>
       <div class="owner-row" style="margin-top:8px">
@@ -3205,6 +3395,8 @@ function qfBundleInfoText(row, label, nFiles) {
   const L = [
     'جودة الرحاب — ' + m.school,
     '================================',
+    'الكود: ' + qfDig(m.codeFull),
+    'المرجع الرسمي في ملف الوزارة: ' + qfDig(m.codeRef),
     'المعيار: ' + qfStdLine(m).replace(' — ', ' - '),
     'المحك: ' + qfCritLine(m).replace(' — ', ' - '),
     'تفاصيل المحك: ' + (m.need || '—'),
@@ -3293,6 +3485,10 @@ async function qfPdfPageJpeg(blob, cap) {
     cx.fillText(ln, M + textW, y + 98 + i * 44);
   });
   if (cap.meta) {
+    cx.fillStyle = '#0b3d91'; cx.font = 'bold 30px Tajawal, system-ui, sans-serif';
+    qfWrapText(cx, cap.code || '', W - 2 * M).slice(0, 1).forEach(function (ln) {
+      cx.fillText(ln, W - M, y + 176);
+    });
     cx.fillStyle = '#0b3d91'; cx.font = 'bold 28px Tajawal, system-ui, sans-serif';
     qfWrapText(cx, cap.meta, W - 2 * M).slice(0, 2).forEach(function (ln, i) {
       cx.fillText(ln, W - M, y + 206 + i * 42);
@@ -3405,6 +3601,9 @@ function qfCritMeta(r) {
     officer: (off && off !== 'بدون مسئول') ? off : '',
     officerUser: own.username,
     witness: qfWitness(r),
+    codeFull: qfCodeOf(r).full,
+    codeRef: qfCodeOf(r).ref,
+    codeName: qfSubParsed(r).name,
     author: String(r.author || '').trim(),
     date: qfDate(r.createdAt),
     school: QFS('school', 'مدرسة الرحاب الثانوية المشتركة ببرشوم')
@@ -3454,7 +3653,8 @@ async function qfBandImage(blob, r) {
     if (W > MAX) { const k = MAX / W; W = Math.round(W * k); H = Math.round(H * k); }
     const m = qfCritMeta(r);
     const lines = [
-      { t: qfCritLine(m), c: '#0b3d91', w: 'bold', k: 1.55 },
+      { t: qfCodeLine(m), c: '#0b3d91', w: 'bold', k: 1.55 },
+      { t: qfCritLine(m), c: '#0b3d91', w: 'bold', k: 1.25 },
       { t: qfOwnerLine(m), c: '#334155', w: '', k: 1.05 },
       { t: qfStdLine(m) + (m.witness ? ' · الشاهد: ' + m.witness : '') + (m.date ? ' · ' + m.date : ''), c: '#475569', w: '', k: 1.0 },
       { t: m.school + ' — ' + qfDlStamp(), c: '#94a3b8', w: '', k: 0.85 }
@@ -3479,6 +3679,37 @@ async function qfBandImage(blob, r) {
     cx2.strokeStyle = '#cbd5e1'; cx2.lineWidth = 3;
     cx2.beginPath(); cx2.moveTo(0, H); cx2.lineTo(W, H); cx2.stroke();
     cx2.direction = 'rtl'; cx2.textAlign = 'right';
+    cx2.letterSpacing = '0px';
+    /* ختم الكود أعلى الصورة */
+    try {
+      const pad = Math.round(W * 0.018);
+      const fs1 = Math.max(18, Math.round(W * 0.026)), fs2 = Math.max(11, Math.round(W * 0.014));
+      const barH = fs1 + fs2 * 2 + pad * 2;
+      cx2.fillStyle = 'rgba(6,26,67,0.82)';
+      const bx = W - Math.round(W * 0.42) - pad, bw = Math.round(W * 0.42);
+      cx2.fillRect(bx, pad, bw, barH);
+      cx2.strokeStyle = 'rgba(255,255,255,0.55)'; cx2.lineWidth = 2;
+      cx2.strokeRect(bx, pad, bw, barH);
+      cx2.fillStyle = '#ffffff'; cx2.textAlign = 'center';
+      cx2.font = 'bold ' + fs1 + 'px Tajawal, system-ui, sans-serif';
+      cx2.direction = 'ltr';
+      cx2.fillText('الكود ' + qfDigIso(m.codeFull), bx + bw / 2, pad + fs1 + 4);
+      cx2.direction = 'rtl';
+      cx2.font = fs2 + 'px Tajawal, system-ui, sans-serif';
+      cx2.fillText('المرجع الرسمي ' + qfDigIso(m.codeRef), bx + bw / 2, pad + fs1 + fs2 + 8);
+      const nm = qfCut(m.codeName || m.witness, 38);
+      if (nm) { cx2.font = fs2 + 'px Tajawal, system-ui, sans-serif'; cx2.fillText(nm, bx + bw / 2, pad + fs1 + fs2 * 2 + 12); }
+      /* شريط اسم المدرسة أسفل الصورة */
+      const fb = Math.max(11, Math.round(W * 0.013));
+      cx2.font = fb + 'px Tajawal, system-ui, sans-serif';
+      const ftxt = m.school;
+      const fw = cx2.measureText(ftxt).width + 24;
+      cx2.fillStyle = 'rgba(6,26,67,0.72)';
+      cx2.fillRect(W - fw - pad, H - fb * 2 - pad, fw, fb * 2 + 6);
+      cx2.fillStyle = '#ffffff'; cx2.textAlign = 'center';
+      cx2.fillText(ftxt, W - pad - fw / 2, H - fb - pad + 2);
+      cx2.textAlign = 'right';
+    } catch (e) {}
     let y = H + M + Math.round(base * 1.1);
     out.forEach(function (ln) {
       cx2.fillStyle = ln.c;
@@ -3805,10 +4036,12 @@ function qfViewList(photos, idx, label, z, row) {
     const a = photos[cur];
     const src = qfAttSrc(a);
     const inner = qfAttKind(a) === 'pdf' ? `<iframe src="${src}" title="PDF"></iframe>` : `<img src="${src}" alt="">`;
+    const _k = row ? qfCodeOf(row) : null;
     ov.innerHTML = inner
+      + (_k ? `<div class="lb-code" dir="rtl">الكود ${qfDigIso(_k.full)}<span>المرجع الرسمي ${qfDigIso(_k.ref)}${(_k.name || label) ? ' · ' + esc(qfCut(_k.name || label, 60)) : ''}</span></div><div class="lb-school" dir="rtl">${esc(QFS('school', 'مدرسة الرحاب الثانوية المشتركة ببرشوم'))}</div>` : '')
       + `<div class="lb-count">${esc(label || '')}${label ? ' · ' : ''}${ar(cur + 1)} من ${ar(photos.length)}</div>`
       + (photos.length > 1 ? `<button type="button" class="lb-prev" aria-label="اللي قبله">‹</button><button type="button" class="lb-next" aria-label="اللي بعده">›</button>` : '')
-      + `<button type="button" class="lb-dl">تنزيل</button><button type="button" class="close">×</button>`;
+      + `<button type="button" class="lb-pr">طباعة</button><button type="button" class="lb-dl">تنزيل</button><button type="button" class="close">×</button>`;
     ov.querySelector('.close').onclick = function () { ov.remove(); };
     const dl = ov.querySelector('.lb-dl');
     dl.onclick = async function () {
@@ -3826,6 +4059,23 @@ function qfViewList(photos, idx, label, z, row) {
         document.body.appendChild(l); l.click(); l.remove();
         setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
       } catch (e) { toast('تعذّر تنزيل الملف'); }
+    };
+    const pr = ov.querySelector('.lb-pr');
+    if (pr) pr.onclick = async function () {
+      const isPdf = qfAttKind(a) === 'pdf';
+      try {
+        if (isPdf) { window.open(src, '_blank'); return; }
+        const resp = await fetch(src);
+        if (!resp.ok) throw new Error('http ' + resp.status);
+        let b = await resp.blob();
+        if (row) { try { b = await qfBandImage(b, row); } catch (e) {} }
+        const u = URL.createObjectURL(b);
+        const w = window.open('', '_blank');
+        if (!w) { toast('المتصفح منع فتح نافذة الطباعة'); return; }
+        const ttl = row ? qfDig(qfCodeOf(row).full) : 'شاهد';
+        w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>' + ttl + '</title><style>@page{margin:10mm}body{margin:0;display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100vh}</style></head><body><img src="' + u + '" onload="setTimeout(function(){window.focus();window.print();},300)"></body></html>');
+        w.document.close();
+      } catch (e) { toast('تعذّرت الطباعة'); }
     };
     const pv = ov.querySelector('.lb-prev'), nx = ov.querySelector('.lb-next');
     if (pv) pv.onclick = function () { cur = (cur - 1 + photos.length) % photos.length; paint(); };
@@ -4915,6 +5165,7 @@ setTimeout(() => {
   const subsP = qfReload().catch(function () {});
   const notifyP = qfNotifyLoad().catch(function () {});
   const profP = qfNotifyProfiles().catch(function () {});
+  const offP = qfLoadOfficial().then(function () { try { if (typeof render === 'function') render(); } catch (e) {} }).catch(function () {});
   Promise.all([siteP, subsP, notifyP, profP]).then(function () { if (typeof render === 'function') render(); });
 }, 0);
 
@@ -5935,6 +6186,9 @@ function render() {
     }
   } catch (e) {}
 }
+window.addEventListener('load', function () {
+  qfLoadOfficial().then(function () { setTimeout(function () { try { render(); } catch (e) {} }, 60); }).catch(function () {});
+});
 window.addEventListener('load', render);
 window.addEventListener('hashchange', render);
 window.addEventListener('hashchange', qfBootContent);
