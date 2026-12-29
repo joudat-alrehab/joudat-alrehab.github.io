@@ -4134,7 +4134,6 @@ function qfViewList(photos, idx, label, z, row) {
       try {
         const isPdf = qfAttKind(a) === 'pdf';
         const nm = row ? qfAttOutName(row, a) : (qfSafeName(qfAttName(a) || 'شاهد') + (isPdf ? '.pdf' : '.jpg'));
-        if (qfAppShell()) { qfDlPage(qfDirectUrl(src, nm), nm); return; }
         const resp = await fetch(src);
         if (!resp.ok) throw new Error('http ' + resp.status);
         let b = await resp.blob();
