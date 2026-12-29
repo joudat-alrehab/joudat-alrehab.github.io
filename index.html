@@ -3806,11 +3806,13 @@ function qfNavDownload(u) {
   return true;
 }
 /* صفحة تحميل بسيطة فيها لينك الملف — بتشتغل في متصفح التليجرام/الويب فيو بدل الـblob */
-function qfDlPage(u, name, msg) {
+function qfDlPage(u, name, msg, l1, l2) {
   const q = [];
   if (u) q.push('u=' + encodeURIComponent(u));
   if (name) q.push('n=' + encodeURIComponent(name));
   if (msg) q.push('m=' + encodeURIComponent(msg));
+  if (l1) q.push('l1=' + encodeURIComponent(l1));
+  if (l2) q.push('l2=' + encodeURIComponent(l2));
   location.href = 'download.html' + (q.length ? ('?' + q.join('&')) : '');
 }
 /* مشاركة الملف من قايمة الأندرويد (بتشتغل في ويب فيو أندرويد) */
@@ -3878,7 +3880,8 @@ async function qfDownload(id, idx, orig) {
         }
       } catch (e) {}
     }
-    qfDlPage(qfDirectUrl(src, name), name);
+    const bm = qfCritMeta(r);
+    qfDlPage(qfDirectUrl(src, name), name, '', qfBandLine1(bm), qfBandLine2(bm));
     return;
   }
   try {
