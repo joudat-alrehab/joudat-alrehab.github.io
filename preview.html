@@ -3833,13 +3833,12 @@ async function qfSaveFile(blob, name) {
     setTimeout(function () { URL.revokeObjectURL(u); }, 8000);
     return true;
   }
-  if (await qfShareFile(blob, name)) return true;
+  /* ويب فيو: نجرب التنزيل المباشر الأول، ولو المتصفح رفضه نعرض قايمة المشاركة كخطة ب */
   const u = URL.createObjectURL(blob);
-  const url = 'download.html?u=' + encodeURIComponent(u) + '&n=' + encodeURIComponent(name);
-  const w = window.open(url, '_blank');
-  if (w) return true;
-  qfDlPage('', name, 'الملف اتجهّز على الجهاز، بس المتصفح اللي جوه التطبيق مش سايبه ينزل لوحده. افتح المنصة في Chrome وجرّب تاني.');
-  return false;
+  const l = document.createElement('a');
+  l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 20000);
+  return true;
 }
 /* لو رابط الملف انتهت صلاحيته: نمسحه من الكاش ونطلب واحد جديد */
 async function qfResign(a) {
@@ -3868,22 +3867,7 @@ async function qfDownload(id, idx, orig) {
   if (!a || !src) { toast('الشاهد ده من غير ملفات — مفيش حاجة تتنزّل'); return; }
   const kind = qfAttKind(a);
   const name = qfAttOutName(r, a);
-  if (qfAppShell()) {
-    /* ويب فيو/تطبيق مثبت: نحاول نكتب السطرين على الصورة ونشاركها، وإلا لينك مباشر موقّع */
-    if (kind !== 'pdf') {
-      try {
-        const resp = await fetch(src);
-        if (resp.ok) {
-          let b = await resp.blob();
-          try { b = await qfBandImage(b, r); } catch (e) {}
-          if (await qfShareFile(b, name)) { toast('الصورة جاهزة — اختار مكان الحفظ'); return; }
-        }
-      } catch (e) {}
-    }
-    const bm = qfCritMeta(r);
-    qfDlPage(qfDirectUrl(src, name), name, '', qfBandLine1(bm), qfBandLine2(bm));
-    return;
-  }
+  /* ضغطة واحدة = تنزيل على طول: بنطبع السطرين على الصورة وبننزّلها من غير أي صفحة في النص */
   try {
     let resp = await fetch(src);
     if (!resp.ok) {
