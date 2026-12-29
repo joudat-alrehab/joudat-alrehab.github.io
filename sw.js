@@ -1,5 +1,5 @@
 /* جودة الرحاب — service worker: يخلي التطبيق يفتح بسرعة من الكاش ويجيب أي تحديث في الخلفية */
-const CACHE = 'joudat-quality-v143';
+const CACHE = 'joudat-quality-v150';
 const SHELL = ['/manifest.webmanifest'];
 
 self.addEventListener('install', event => {
@@ -34,9 +34,16 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; /* قاعدة البيانات والملفات بتتبعت للنت مباشرة */
 
+  /* صفحات HTML: من الشبكة الأول عشان أي تحديث يوصل على طول، والكاش بس لو مفيش نت */
   if (req.mode === 'navigate') {
     event.respondWith(
-      staleWhileRevalidate(req).catch(() => caches.match(req).then(h => h || caches.match('/index.html')))
+      fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req).then(h => h || caches.match('/index.html')))
     );
     return;
   }

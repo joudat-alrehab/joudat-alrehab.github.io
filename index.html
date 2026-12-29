@@ -4378,6 +4378,7 @@ function screenLogin() {
     <div class="block login-card">
       <h3>${ic('i-user')} ${esc(QFS('welcome', 'دخول المسؤول'))}</h3>
       <p class="small">${esc(QFS('login_note', 'ادخل بحساب معيارك. كل حساب بيفتح محكات معياره هو بس.'))}</p>
+      <p class="small" style="opacity:.45;font-size:11px;margin:0 0 6px">الإصدار ${ar(QF_BUILD)}</p>
       <div class="fld-label">اسم المستخدم</div>
       <input id="qf-u" type="text" autocomplete="username" dir="ltr" placeholder="اسمك">
       <div class="fld-label">كلمة السر <span class="small">(أول مرة؟ سيبها فاضية)</span></div>
@@ -5222,6 +5223,18 @@ window.addEventListener('appinstalled', function () { QF_INSTALL_EVT = null; qfI
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () {});
+    /* أول ما ييجي إصدار جديد من الـservice worker: نعمل ريفريش مرة واحدة عشان الكود الجديد يشتغل */
+    try {
+      var qfReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (qfReloaded) return;
+        qfReloaded = true;
+        location.reload();
+      });
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (reg) { try { reg.update(); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) {}
   });
 }
 function qfRoute(path, a, b, c) {
