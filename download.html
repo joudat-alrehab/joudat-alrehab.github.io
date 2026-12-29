@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061a43">
+<title>تحميل الملف — جودة الرحاب</title>
+<style>
+@font-face{font-family:'Tajawal';src:url('tajawal-regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Tajawal';src:url('tajawal-bold.woff2') format('woff2');font-weight:700 900;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;background:#f6f2e8;color:#0b1a33;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:18px 14px 30px}
+.head{width:100%;max-width:520px;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#0b2559,#061a43);
+  color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 24px rgba(6,26,67,.18)}
+.head .t{font-weight:800;font-size:17px;line-height:1.3}
+.head .s{font-size:12px;opacity:.8;margin-top:2px}
+.card{width:100%;max-width:520px;background:#fff;border:1px solid #ece5d6;border-radius:18px;padding:16px;margin-top:14px;
+  box-shadow:0 6px 18px rgba(6,26,67,.06)}
+.lbl{font-size:12.5px;color:#5b6474;font-weight:700;margin-bottom:6px}
+.name{background:#f8f6f0;border:1px solid #ece5d6;border-radius:12px;padding:12px;font-size:13.5px;font-weight:700;
+  color:#061a43;word-break:break-word;line-height:1.6;direction:rtl}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:15px 16px;
+  border-radius:14px;background:linear-gradient(135deg,#0b2559,#061a43);color:#fff;font-size:16px;font-weight:800;
+  text-decoration:none;border:0;cursor:pointer}
+.btn.gold{background:linear-gradient(135deg,#d8a844,#c6922f);color:#1b1405}
+.btn.ghost{background:#fff;color:#061a43;border:1.5px solid #d9cba9;margin-top:9px;font-weight:700;font-size:14.5px}
+.note{margin-top:14px;font-size:12.5px;color:#5b6474;line-height:1.8;background:#fffdf7;border:1px dashed #e2d6b8;
+  border-radius:12px;padding:11px 12px}
+.note b{color:#061a43}
+.back{display:inline-block;margin-top:16px;color:#0b3d91;font-weight:700;font-size:14px;text-decoration:none}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="t">جودة الرحاب — تحميل الملف</div>
+      <div class="s">مدرسة الرحاب الثانوية المشتركة ببرشوم</div>
+    </div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="lbl">الملف</div>
+    <div class="name" id="fname">—</div>
+    <a class="btn" id="dl" href="#" download>نزّل الملف</a>
+    <a class="btn ghost" id="open" href="#" target="_blank" rel="noopener">افتح الملف في نفس المتصفح</a>
+    <div class="note">
+      لو زرار «نزّل الملف» مش بينزّل حاجة: <b>اضغط مطوّلاً</b> على «افتح الملف» واختار «تنزيل الرابط»،
+      أو من قايمة المتصفح (⋮) اختار <b>فتح في Chrome</b> — التحميل بيشتغل هناك على طول.
+    </div>
+    <a class="back" href="index.html" id="back">رجوع للمنصة</a>
+  </div>
+
+  <div class="card hide" id="msgcard">
+    <div class="name" id="msg">—</div>
+    <a class="back" href="index.html">رجوع للمنصة</a>
+  </div>
+
+<script>
+(function () {
+  function q(name) {
+    var m = new RegExp('[?&]' + name + '=([^&]*)').exec(location.search || '');
+    if (!m) return '';
+    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { return ''; }
+  }
+  var u = q('u'), n = q('n') || 'ملف الشاهد', m = q('m');
+  if (!u) {
+    document.getElementById('card').className = 'card hide';
+    document.getElementById('msgcard').className = 'card';
+    document.getElementById('msg').textContent = m || 'مفيش ملف في اللينك ده. ارجع للمنصة واختار الملف تاني.';
+    return;
+  }
+  document.getElementById('fname').textContent = n;
+  var dl = document.getElementById('dl');
+  var op = document.getElementById('open');
+  dl.href = u; dl.setAttribute('download', n);
+  op.href = u;
+  document.title = 'تحميل: ' + n;
+})();
+</script>
+</body>
+</html>
