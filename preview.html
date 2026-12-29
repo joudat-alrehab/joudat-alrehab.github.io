@@ -3443,7 +3443,19 @@ async function qfZipEntries(row, files, label) {
     const f = files[i];
     const fn = String(f.name || ('ملف ' + (i + 1)));
     const ex = (fn.match(/\.[A-Za-z0-9]{2,5}$/) || [''])[0];
-    entries.push({ name: folder + '/' + qfCut(fn, 110) + (ex ? '' : (f.kind === 'pdf' ? '.pdf' : '.jpg')), bytes: new Uint8Array(await f.blob.arrayBuffer()) });
+    /* الصور بتتطبع عليها نفس سطور الـPDF قبل ما تتعبّى في الـZIP */
+    let bytes;
+    if (f.kind === 'pdf') {
+      bytes = new Uint8Array(await f.blob.arrayBuffer());
+    } else {
+      try {
+        const printed = await qfBandImage(f.blob, row || {});
+        bytes = new Uint8Array(await printed.arrayBuffer());
+      } catch (e) {
+        bytes = new Uint8Array(await f.blob.arrayBuffer());
+      }
+    }
+    entries.push({ name: folder + '/' + qfCut(fn, 110) + (ex ? '' : (f.kind === 'pdf' ? '.pdf' : '.jpg')), bytes: bytes });
   }
   return { folder: folder, entries: entries };
 }
