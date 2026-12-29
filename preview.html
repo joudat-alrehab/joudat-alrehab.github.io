@@ -2712,38 +2712,27 @@ function qfWitnessNames(code) {
   return out;
 }
 /* الضغط على شاهد قديم يفتح رفع الشاهد بتاعه على طول */
-function qfWitnessUpload(name) {
+/* أي اختيار لشاهد (من الشواهد القديمة أو «اختار كشاهد») يفتح رفع الشاهد على طول */
+function qfOpenUploadFor(name, prefix) {
   const nm = String(name || '').trim();
   if (!nm) return;
   QF_DRAFT.witness = nm;
   QF_SEND_OPEN = true;
   try { render(); } catch (e) {}
-  setTimeout(function () {
-    const el = document.getElementById('qf-witness');
-    if (el) { el.value = nm; el.dispatchEvent(new Event('input', { bubbles: true })); }
-    const box = document.querySelector('.submit-block');
-    if (box) { try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { window.scrollTo(0, 0); } }
-    const add = document.querySelector('#qf-photos .ph-add');
-    if (add) { add.classList.add('qf-pulse'); setTimeout(function () { add.classList.remove('qf-pulse'); }, 2600); }
-    toast('ارفع ملفات الشاهد: ' + qfCut(nm, 40));
-  }, 90);
-}
-function qfPickWitness(name) {
   const el = document.getElementById('qf-witness');
-  if (el) { el.value = name; el.dispatchEvent(new Event('input', { bubbles: true })); }
-  const d = QF_DRAFT; d.witness = name;
-  toast('الشاهد: ' + name);
+  if (el) { el.value = nm; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  const box = document.querySelector('.submit-block');
+  if (box) { try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { window.scrollTo(0, 0); } }
+  const add = document.querySelector('#qf-photos .ph-add');
+  if (add) { add.classList.add('qf-pulse'); setTimeout(function () { add.classList.remove('qf-pulse'); }, 2600); }
+  toast((prefix || 'ارفع ملفات الشاهد: ') + qfCut(nm, 40));
 }
+function qfWitnessUpload(name) { qfOpenUploadFor(name, 'ارفع ملفات الشاهد: '); }
+function qfPickWitness(name) { qfOpenUploadFor(name, 'ارفع ملفات الشاهد: '); }
 function qfPickDoc(itemCode, di) {
   const it = qfOffItems((QF_CUR_CODE || '')).find(function (x) { return x.code === itemCode; });
   const doc = it && it.docs[di] ? it.docs[di] : '';
-  const el = document.getElementById('qf-witness');
-  if (el) {
-    el.value = itemCode + ' | ' + doc;
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-  QF_DRAFT.witness = itemCode + ' | ' + doc;
-  toast('الشاهد: ' + itemCode + ' — ' + qfCut(doc, 40));
+  qfOpenUploadFor(itemCode + ' | ' + doc, 'ارفع شاهد: ');
 }
 let QF_CUR_CODE = '';
 function qfWitnessChips(code) {
