@@ -3547,8 +3547,8 @@ async function qfBundlePhotos(photos, label, row, mode) {
         imgs.push(await qfPdfPageJpeg(files[i].blob, {
           title: label,
           sub: (note || m.title || '') + (files.length > 1 ? (' — صورة ' + ar(i + 1) + ' من ' + ar(files.length)) : ''),
-          meta: qfOwnerLine(m),
-          foot: qfStdLine(m) + ' · ' + qfCritLine(m) + ' · ' + (files[i].name || '')
+          meta: qfBandLine1(m),
+          foot: qfBandLine2(m)
         }));
       }
       blob = new Blob([qfPdfFromJpegs(imgs)], { type: 'application/pdf' });
@@ -3638,6 +3638,20 @@ function qfOwnerUser(m) {
   if (u === n || n.indexOf(u) > -1) return '';
   return u;
 }
+/* السطرين اللي بيتكتبوا على الصور والـPDF: الأكواد/الشاهد/المحك ثم المعيار/مسئول المعيار */
+function qfBandLine1(m) {
+  return [
+    m.codeFull ? ('الكود ' + qfDigIso(m.codeFull)) : '',
+    m.witness ? ('الشاهد: ' + m.witness) : '',
+    qfCritLine(m)
+  ].filter(Boolean).join('   ·   ');
+}
+function qfBandLine2(m) {
+  return [
+    qfStdLine(m),
+    m.officer ? ('مسئول المعيار: ' + m.officer) : ''
+  ].filter(Boolean).join('   ·   ');
+}
 function qfOwnerLine(m) {
   const a = m.owner ? ('مسئول المحك: ' + m.owner) : '';
   const u = qfOwnerUser(m);
@@ -3672,12 +3686,10 @@ async function qfBandImage(blob, r) {
     const MAX = 1900;
     if (W > MAX) { const k = MAX / W; W = Math.round(W * k); H = Math.round(H * k); }
     const m = qfCritMeta(r);
+    /* سطر ١: الأكواد + اسم الشاهد + المحك — سطر ٢: المعيار + مسئول المعيار */
     const lines = [
-      { t: qfCodeLine(m), c: '#0b3d91', w: 'bold', k: 1.55 },
-      { t: qfCritLine(m), c: '#0b3d91', w: 'bold', k: 1.25 },
-      { t: qfOwnerLine(m), c: '#334155', w: '', k: 1.05 },
-      { t: qfStdLine(m) + (m.witness ? ' · الشاهد: ' + m.witness : '') + (m.date ? ' · ' + m.date : ''), c: '#475569', w: '', k: 1.0 },
-      { t: m.school + ' — ' + qfDlStamp(), c: '#94a3b8', w: '', k: 0.85 }
+      { t: qfBandLine1(m), c: '#0b1a33', w: 'bold', k: 1.3 },
+      { t: qfBandLine2(m), c: '#334155', w: '', k: 1.1 }
     ];
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const cx = cv.getContext('2d');
@@ -3700,36 +3712,7 @@ async function qfBandImage(blob, r) {
     cx2.beginPath(); cx2.moveTo(0, H); cx2.lineTo(W, H); cx2.stroke();
     cx2.direction = 'rtl'; cx2.textAlign = 'right';
     cx2.letterSpacing = '0px';
-    /* ختم الكود أعلى الصورة */
-    try {
-      const pad = Math.round(W * 0.018);
-      const fs1 = Math.max(18, Math.round(W * 0.026)), fs2 = Math.max(11, Math.round(W * 0.014));
-      const barH = fs1 + fs2 * 2 + pad * 2;
-      cx2.fillStyle = 'rgba(6,26,67,0.82)';
-      const bx = W - Math.round(W * 0.42) - pad, bw = Math.round(W * 0.42);
-      cx2.fillRect(bx, pad, bw, barH);
-      cx2.strokeStyle = 'rgba(255,255,255,0.55)'; cx2.lineWidth = 2;
-      cx2.strokeRect(bx, pad, bw, barH);
-      cx2.fillStyle = '#ffffff'; cx2.textAlign = 'center';
-      cx2.font = 'bold ' + fs1 + 'px Tajawal, system-ui, sans-serif';
-      cx2.direction = 'ltr';
-      cx2.fillText('الكود ' + qfDigIso(m.codeFull), bx + bw / 2, pad + fs1 + 4);
-      cx2.direction = 'rtl';
-      cx2.font = fs2 + 'px Tajawal, system-ui, sans-serif';
-      cx2.fillText('المرجع الرسمي ' + qfDigIso(m.codeRef), bx + bw / 2, pad + fs1 + fs2 + 8);
-      const nm = qfCut(m.codeName || m.witness, 38);
-      if (nm) { cx2.font = fs2 + 'px Tajawal, system-ui, sans-serif'; cx2.fillText(nm, bx + bw / 2, pad + fs1 + fs2 * 2 + 12); }
-      /* شريط اسم المدرسة أسفل الصورة */
-      const fb = Math.max(11, Math.round(W * 0.013));
-      cx2.font = fb + 'px Tajawal, system-ui, sans-serif';
-      const ftxt = m.school;
-      const fw = cx2.measureText(ftxt).width + 24;
-      cx2.fillStyle = 'rgba(6,26,67,0.72)';
-      cx2.fillRect(W - fw - pad, H - fb * 2 - pad, fw, fb * 2 + 6);
-      cx2.fillStyle = '#ffffff'; cx2.textAlign = 'center';
-      cx2.fillText(ftxt, W - pad - fw / 2, H - fb - pad + 2);
-      cx2.textAlign = 'right';
-    } catch (e) {}
+    cx2.textAlign = 'right';
     let y = H + M + Math.round(base * 1.1);
     out.forEach(function (ln) {
       cx2.fillStyle = ln.c;
@@ -3884,7 +3867,17 @@ async function qfDownload(id, idx, orig) {
   const kind = qfAttKind(a);
   const name = qfAttOutName(r, a);
   if (qfAppShell()) {
-    /* ويب فيو/تطبيق مثبت: صفحة تحميل بلينك مباشر موقّع بدل الـblob */
+    /* ويب فيو/تطبيق مثبت: نحاول نكتب السطرين على الصورة ونشاركها، وإلا لينك مباشر موقّع */
+    if (kind !== 'pdf') {
+      try {
+        const resp = await fetch(src);
+        if (resp.ok) {
+          let b = await resp.blob();
+          try { b = await qfBandImage(b, r); } catch (e) {}
+          if (await qfShareFile(b, name)) { toast('الصورة جاهزة — اختار مكان الحفظ'); return; }
+        }
+      } catch (e) {}
+    }
     qfDlPage(qfDirectUrl(src, name), name);
     return;
   }
